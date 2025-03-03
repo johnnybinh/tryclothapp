@@ -14,20 +14,8 @@ export default function Layout() {
                 headerShown: false,
             }}
         >
-            <Stack.Screen
-                name="index"
-                options={{
-                    headerTitle: "Home",
-
-                    headerShown: true,
-                    headerStyle: {
-                        backgroundColor: "white",
-                    },
-                    headerTintColor: "black",
-                }}
-            />
-            <Stack.Screen name="MoodTrack" />
-            <Stack.Screen name="chat" />
+            <Stack.Screen name="home" />
+            <Stack.Screen name="Welcome" options={{ title: "Welcome" }} />
         </Stack>
     );
 }

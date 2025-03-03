@@ -1,7 +1,7 @@
 import {Text, TouchableOpacity, View, StyleSheet} from "react-native";
 import React from "react";
 
-export default function HeaderComponent(){
+export default function Header(){
     return(
         <View style={styles.header}>
             <Text style={styles.headerTitle}>Home</Text>

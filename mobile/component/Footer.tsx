@@ -2,7 +2,7 @@ import {StyleSheet, Text, TouchableOpacity, View} from "react-native";
 import {FontAwesome} from "@expo/vector-icons";
 import React from "react";
 
-export default function FooterComponent(){
+export default function Footer(){
     return(
         <View style={styles.footer}>
             <TouchableOpacity style={styles.footerButton}>

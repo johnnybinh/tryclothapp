@@ -1,45 +1,82 @@
-import React from "react";
-import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
-import { useNavigation, NavigationProp } from "@react-navigation/native";
-import { useRouter } from "expo-router";
-const Welcome = () => {
-  const navigation = useNavigation();
-  const router = useRouter();
-  const handleSignInPress = () => {
-    router.push("/(tabs)/home");
-  };
+import React from 'react';
+import { View, Text, Image, TouchableOpacity, StyleSheet } from 'react-native';
+import { Link } from 'expo-router';
 
+const Welcome = () => {
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>Welcome</Text>
-      <TouchableOpacity style={styles.button} onPress={handleSignInPress}>
-        <Text style={styles.buttonText}>Sign In</Text>
-      </TouchableOpacity>
-    </View>
+      <View style={styles.container}>
+        <View style={styles.imageContainer}>
+          <Image
+              source={{ uri: 'https://via.placeholder.com/300' }}
+              style={styles.image}
+          />
+        </View>
+        <Text style={styles.title}>Try and Decide!</Text>
+        <Text style={styles.subtitle}>Put on any clothing item and see!</Text>
+
+        <TouchableOpacity style={styles.getStartedButton}>
+          <Link href={"/(tabs)/home/home_screen"}>
+            <Text style={styles.getStartedButtonText}>Get Started</Text>
+          </Link>
+        </TouchableOpacity>
+
+        <TouchableOpacity style={styles.signInButton}>
+          <Link href={"/(tabs)/home/login"} style={styles.signInButton}>
+            <Text style={styles.signInButtonText}>Sign In</Text>
+          </Link>
+        </TouchableOpacity>
+      </View>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
-    backgroundColor: "#fff",
+    backgroundColor: 'white',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  imageContainer: {
+    marginBottom: 20,
+  },
+  image: {
+    width: 300,
+    height: 300,
   },
   title: {
     fontSize: 24,
-    fontWeight: "bold",
+    fontWeight: 'bold',
+    marginBottom: 10,
+  },
+  subtitle: {
+    fontSize: 18,
     marginBottom: 20,
   },
-  button: {
+  getStartedButton: {
+    backgroundColor: '#6B46C1',
     paddingVertical: 10,
-    paddingHorizontal: 20,
-    borderRadius: 8,
-    backgroundColor: "#007BFF",
+    paddingHorizontal: 40,
+    borderRadius: 25,
+    marginBottom: 10,
+    width: '75%',
+    alignItems: 'center',
   },
-  buttonText: {
-    color: "#fff",
-    fontWeight: "bold",
+  getStartedButtonText: {
+    color: 'white',
+    fontSize: 18,
+  },
+  signInButton: {
+    backgroundColor: '#E9D8FD',
+    paddingVertical: 10,
+    paddingHorizontal: 40,
+    borderRadius: 25,
+    width: '75%',
+    alignItems: 'center',
+  },
+  signInButtonText: {
+    textAlign: 'center',
+    color: '#6B46C1',
+    fontSize: 18,
   },
 });
 

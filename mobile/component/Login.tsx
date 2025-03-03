@@ -1,18 +1,30 @@
 import React from 'react';
 import { View, Text, TextInput, TouchableOpacity, StyleSheet } from 'react-native';
+import {Link, router} from 'expo-router';
+import {Ionicons} from "@expo/vector-icons";
 
 const LoginScreen = () => {
     return (
         <View style={styles.container}>
+            <TouchableOpacity onPress={() => router.back()} style={styles.backButtonContainer}>
+                <Ionicons name="arrow-back" size={24} color="black" />
+                <Text style={styles.backButtonText}>Back to Welcome</Text>
+            </TouchableOpacity>
             <Text style={styles.title}>Welcome back <Text style={styles.wave}>👋</Text></Text>
             <Text style={styles.subtitle}>Enter your Credentials below</Text>
             <TextInput style={styles.input} placeholder="Email" keyboardType="email-address" />
             <TextInput style={styles.input} placeholder="Password" secureTextEntry />
             <Text style={styles.forgotPassword}>Forgot password?</Text>
+
             <TouchableOpacity style={styles.button}>
                 <Text style={styles.buttonText}>Sign In</Text>
             </TouchableOpacity>
-            <Text style={styles.footerText}>Don't have an account? <Text style={styles.signUp}>Sign Up</Text></Text>
+            <Text style={styles.footerText}>
+                Don't have an account?
+                <Link href={"/(tabs)/home/register"}>
+                    <Text style={styles.signUp}>Sign Up</Text>
+                </Link>
+            </Text>
         </View>
     );
 };
@@ -24,6 +36,13 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         backgroundColor: '#fff',
         paddingHorizontal: 20,
+    },
+    backButtonContainer: {
+        position: 'absolute',
+        top: 60,
+        left: 16,
+        flexDirection: 'row',
+        alignItems: 'center',
     },
     title: {
         fontSize: 24,
@@ -63,6 +82,11 @@ const styles = StyleSheet.create({
     buttonText: {
         color: '#fff',
         fontWeight: 'bold',
+    },
+    backButtonText: {
+        color: '#8B5CF6',
+        fontWeight: 'bold',
+        marginLeft: 8,
     },
     footerText: {
         color: '#6B7280',

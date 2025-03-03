@@ -1,14 +1,14 @@
 import React from 'react';
 import { View, Text, Image, ScrollView, TextInput, TouchableOpacity, StyleSheet } from 'react-native';
 import { FontAwesome } from '@expo/vector-icons';
-import HeaderComponent from "@/component/Header";
-import FooterComponent from "@/component/Footer";
+import Header from "@/component/Header";
+import Footer from "@/component/Footer";
 
-const HomeScreenComponent = () => {
+const HomeScreen = () => {
     return (
         <View style={styles.container}>
             {/*// Header*/}
-            <HeaderComponent/>
+            <Header/>
 
             {/*// Main Content*/}
             <ScrollView style={styles.mainContent}>
@@ -49,7 +49,7 @@ const HomeScreenComponent = () => {
             </ScrollView>
 
             {/*// Footer*/}
-            <FooterComponent/>
+            <Footer/>
         </View>
     );
 };
@@ -110,4 +110,4 @@ const styles = StyleSheet.create({
     },
 });
 
-export default HomeScreenComponent;
+export default HomeScreen;

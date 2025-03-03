@@ -1,10 +1,26 @@
 import { Stack } from "expo-router";
+import React from "react";
 
-export const unstable_settings = {
-  // Ensure any route can link back to `/`
-  initialRouteName: "index",
-};
-
-export default function Layout() {
-  return <Stack />;
+export default function RootLayout() {
+  return (
+        <Stack
+            screenOptions={{
+              headerStyle: {
+                backgroundColor: "#6200ee",
+              },
+              headerTintColor: "#fff",
+              headerTitleStyle: {
+                fontWeight: "bold",
+              },
+            }}
+        >
+          <Stack.Screen
+              name="(tabs)"
+              options={{
+                title: "Mood Tracker",
+                headerShown: false,
+              }}
+          />
+        </Stack>
+  );
 }
