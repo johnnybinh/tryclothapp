@@ -1,8 +1,16 @@
 import React from 'react';
 import { View, Text, Image, TouchableOpacity, StyleSheet } from 'react-native';
-import { Link } from 'expo-router';
+import { Link, router } from 'expo-router';
 
 const Welcome = () => {
+  function handleGetStarted() {
+    router.push('/(tabs)/home/home_screen');
+  }
+
+    function handleSignIn() {
+        router.push('/(tabs)/home/login');
+    }
+
   return (
       <View style={styles.container}>
         <View style={styles.imageContainer}>
@@ -14,16 +22,14 @@ const Welcome = () => {
         <Text style={styles.title}>Try and Decide!</Text>
         <Text style={styles.subtitle}>Put on any clothing item and see!</Text>
 
-        <TouchableOpacity style={styles.getStartedButton}>
+        <TouchableOpacity style={styles.getStartedButton} onPress={handleGetStarted}>
           <Link href={"/(tabs)/home/home_screen"}>
             <Text style={styles.getStartedButtonText}>Get Started</Text>
           </Link>
         </TouchableOpacity>
 
-        <TouchableOpacity style={styles.signInButton}>
-          <Link href={"/(tabs)/home/login"} style={styles.signInButton}>
+        <TouchableOpacity style={styles.signInButton} onPress={handleSignIn}>
             <Text style={styles.signInButtonText}>Sign In</Text>
-          </Link>
         </TouchableOpacity>
       </View>
   );
