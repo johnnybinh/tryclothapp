@@ -16,10 +16,6 @@ const BrowserRouter = createBrowserRouter([
     element: <RootLayout />,
     children: [
       {
-        path: "/login",
-        element: <LoginPage />,
-      },
-      {
         path: "*",
         element: <ErrorPage />,
       },
@@ -32,6 +28,10 @@ const BrowserRouter = createBrowserRouter([
         element: <ItemPage />,
       },
     ],
+  },
+  {
+    path: "/login",
+    element: <LoginPage />,
   },
 ]);
 

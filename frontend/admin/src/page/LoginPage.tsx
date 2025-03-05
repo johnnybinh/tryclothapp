@@ -1,5 +1,3 @@
-import { FcGoogle } from "react-icons/fc";
-
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
@@ -18,13 +16,12 @@ const LoginPage = ({
   loginText = "Log in",
 }: Login3Props) => {
   return (
-    <section className="max-sm:m-2 h-full max-sm:py-20   py-46">
+    <center className="max-sm:m-2 h-full max-sm:py-20    py-46">
       <div className="container  ">
         <div className="flex flex-col gap-4">
           <div className="mx-auto w-full max-w-sm rounded-md p-6 shadow">
             <div className="mb-6 flex flex-col items-center">
               <GiClothes className="m-2" size={48} />
-
               <p className="mb-2 text-2xl font-bold">{heading}</p>
               <p className="text-muted-foreground">{subheading}</p>
             </div>
@@ -63,7 +60,7 @@ const LoginPage = ({
           </div>
         </div>
       </div>
-    </section>
+    </center>
   );
 };
 

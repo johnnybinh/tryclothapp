@@ -1,9 +1,10 @@
 import { SidebarNav } from "@/components/SidebarNav";
 import React from "react";
-import { Outlet } from "react-router";
+import { Outlet, Navigate } from "react-router";
 import MobileSidebar from "../components/MobileSideBar";
 
 const RootLayout = () => {
+  const login = true;
   return (
     <div className=" w-screen  relative overflow-x-hidden max-sm:flex-col flex h-screen">
       <div className="max-sm:hidden">
@@ -13,7 +14,7 @@ const RootLayout = () => {
         <MobileSidebar />
       </div>
       <div className="w-full h-full ">
-        <Outlet />
+        {login ? <Outlet /> : <Navigate to="/login" />}
       </div>
     </div>
   );
