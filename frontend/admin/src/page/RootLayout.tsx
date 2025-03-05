@@ -1,5 +1,5 @@
 import { SidebarNav } from "@/components/SidebarNav";
-import React from "react";
+
 import { Outlet, Navigate } from "react-router";
 import MobileSidebar from "../components/MobileSideBar";
 
