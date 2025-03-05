@@ -2,6 +2,7 @@ package com.tapdoanmlt.backend.controller;
 
 import com.tapdoanmlt.backend.dto.request.AccountCreationRequest;
 import com.tapdoanmlt.backend.dto.request.AccountUpdateRequest;
+import com.tapdoanmlt.backend.dto.response.AccountResponse;
 import com.tapdoanmlt.backend.dto.response.ApiResponse;
 import com.tapdoanmlt.backend.entity.Account;
 import com.tapdoanmlt.backend.service.AccountService;
@@ -20,33 +21,40 @@ import java.util.List;
 public class AccountController {
     AccountService accountService;
 
-    @PostMapping("/register")
-    ApiResponse<Account> createUser(@RequestBody @Valid AccountCreationRequest request) {
-        ApiResponse<Account> apiResponse = new ApiResponse<>();
 
-        apiResponse.setResult(accountService.createUser(request));
+    @PostMapping
+    ApiResponse<AccountResponse> createUser(@RequestBody @Valid AccountCreationRequest request){
+        ApiResponse<AccountResponse> apiResponse = new ApiResponse<>();
+
+        apiResponse.setResult(accountService.createAccount(request));
 
         return apiResponse;
     }
 
-    @GetMapping("/login")
-    List<Account> getAccounts() {
+
+
+    @GetMapping
+    List<AccountResponse> getAccounts(){
         return accountService.getAllAccounts();
     }
 
     @GetMapping("/{accountId}")
-    Account getAccount(@PathVariable("accountId") String accountId) {
+
+    AccountResponse getAccount(@PathVariable("accountId") String accountId){
+
         return accountService.getAccount(accountId);
     }
 
     @PutMapping("/{accountId}")
-    Account updateAccount(@PathVariable String accountId, @RequestBody AccountUpdateRequest request) {
+
+    AccountResponse updateAccount(@PathVariable String accountId, @RequestBody AccountUpdateRequest request){
+
         return accountService.updateAccount(accountId, request);
     }
 
     @DeleteMapping("/{accountId}")
     String deleteUser(@PathVariable String accountId) {
         accountService.deleteAccount(accountId);
-        return "User has been deleted";
+        return "Account has been deleted";
     }
 }
