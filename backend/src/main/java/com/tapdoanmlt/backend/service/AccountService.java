@@ -2,11 +2,15 @@ package com.tapdoanmlt.backend.service;
 
 import com.tapdoanmlt.backend.dto.request.AccountCreationRequest;
 import com.tapdoanmlt.backend.dto.request.AccountUpdateRequest;
+import com.tapdoanmlt.backend.dto.response.AccountResponse;
 import com.tapdoanmlt.backend.entity.Account;
 import com.tapdoanmlt.backend.exception.AppException;
 import com.tapdoanmlt.backend.exception.ErrorCode;
+import com.tapdoanmlt.backend.mapstruct.AccountMapper;
 import com.tapdoanmlt.backend.repository.AccountRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -16,42 +20,40 @@ public class AccountService {
     @Autowired
     private AccountRepository accountRepository;
 
-    public Account createUser(AccountCreationRequest request){
-        Account account = new Account();
+    @Autowired
+    private AccountMapper accountMapper;
 
+    public AccountResponse createAccount(AccountCreationRequest request){
         if (accountRepository.existsByUsername(request.getUsername()))
-            throw new AppException(ErrorCode.USER_EXISTED);
+            throw new AppException(ErrorCode.ACCOUNT_EXISTED);
 
-        account.setUsername(request.getUsername());
-        account.setPassword(request.getPassword());
-        account.setFirstName(request.getFirstName());
-        account.setLastName(request.getLastName());
-        account.setEmail(request.getEmail());
+        Account account = accountMapper.toAccount(request);
+        PasswordEncoder passwordEncoder = new BCryptPasswordEncoder(10);
+        account.setPassword(passwordEncoder.encode(request.getPassword()));
 
-        return accountRepository.save(account);
+        return accountMapper.toAccountResponse(accountRepository.save(account));
     }
 
-    public Account updateAccount(String accountId, AccountUpdateRequest request) {
-        Account account = getAccount(accountId);
+    public AccountResponse updateAccount(String accountId, AccountUpdateRequest request) {
+        Account account = accountRepository.findById(accountId)
+                .orElseThrow(() -> new RuntimeException("Account not found"));
 
-        account.setPassword(request.getPassword());
-        account.setFirstName(request.getFirstName());
-        account.setLastName(request.getLastName());
-        account.setEmail(request.getEmail());
+        accountMapper.updateAccount(account, request);
 
-        return accountRepository.save(account);
+        return accountMapper.toAccountResponse(accountRepository.save(account));
     }
 
     public void deleteAccount(String accountId){
         accountRepository.deleteById(accountId);
     }
 
-    public List<Account> getAllAccounts(){
-        return accountRepository.findAll();
+    public List<AccountResponse> getAllAccounts(){
+        return accountRepository.findAll().stream()
+                .map(accountMapper::toAccountResponse).toList();
     }
 
-    public Account getAccount(String id){
-        return accountRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("User not found"));
+    public AccountResponse getAccount(String id){
+        return accountMapper.toAccountResponse(accountRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("User not found")));
     }
 }
