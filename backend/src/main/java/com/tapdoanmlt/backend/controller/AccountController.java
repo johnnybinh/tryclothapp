@@ -20,8 +20,8 @@ import java.util.List;
 public class AccountController {
     AccountService accountService;
 
-    @PostMapping
-    ApiResponse<Account> createUser(@RequestBody @Valid AccountCreationRequest request){
+    @PostMapping("/register")
+    ApiResponse<Account> createUser(@RequestBody @Valid AccountCreationRequest request) {
         ApiResponse<Account> apiResponse = new ApiResponse<>();
 
         apiResponse.setResult(accountService.createUser(request));
@@ -29,24 +29,23 @@ public class AccountController {
         return apiResponse;
     }
 
-
-    @GetMapping
-    List<Account> getAccounts(){
+    @GetMapping("/login")
+    List<Account> getAccounts() {
         return accountService.getAllAccounts();
     }
 
     @GetMapping("/{accountId}")
-    Account getAccount(@PathVariable("accountId") String accountId){
+    Account getAccount(@PathVariable("accountId") String accountId) {
         return accountService.getAccount(accountId);
     }
 
     @PutMapping("/{accountId}")
-    Account updateAccount(@PathVariable String accountId, @RequestBody AccountUpdateRequest request){
+    Account updateAccount(@PathVariable String accountId, @RequestBody AccountUpdateRequest request) {
         return accountService.updateAccount(accountId, request);
     }
 
     @DeleteMapping("/{accountId}")
-    String deleteUser(@PathVariable String accountId){
+    String deleteUser(@PathVariable String accountId) {
         accountService.deleteAccount(accountId);
         return "User has been deleted";
     }
