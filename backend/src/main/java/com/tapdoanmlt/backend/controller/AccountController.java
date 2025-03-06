@@ -1,60 +1,72 @@
 package com.tapdoanmlt.backend.controller;
 
+import com.tapdoanmlt.backend.dto.response.ApiResponse;
 import com.tapdoanmlt.backend.dto.request.AccountCreationRequest;
 import com.tapdoanmlt.backend.dto.request.AccountUpdateRequest;
 import com.tapdoanmlt.backend.dto.response.AccountResponse;
-import com.tapdoanmlt.backend.dto.response.ApiResponse;
-import com.tapdoanmlt.backend.entity.Account;
 import com.tapdoanmlt.backend.service.AccountService;
 import jakarta.validation.Valid;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
 @RestController
+@RequestMapping("/accounts")
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
-@RequestMapping("/accounts")
+@Slf4j
 public class AccountController {
     AccountService accountService;
 
-
     @PostMapping
-    ApiResponse<AccountResponse> createUser(@RequestBody @Valid AccountCreationRequest request){
-        ApiResponse<AccountResponse> apiResponse = new ApiResponse<>();
-
-        apiResponse.setResult(accountService.createAccount(request));
-
-        return apiResponse;
+    ApiResponse<AccountResponse> createAccount(@RequestBody @Valid AccountCreationRequest request){
+        return ApiResponse.<AccountResponse>builder()
+                .result(accountService.createAccount(request))
+                .build();
     }
 
-
-
     @GetMapping
-    List<AccountResponse> getAccounts(){
-        return accountService.getAllAccounts();
+    ApiResponse<List<AccountResponse>> getAccounts(){
+        var authentication = SecurityContextHolder.getContext().getAuthentication();
+
+        log.info("Username: {}", authentication.getName());
+        authentication.getAuthorities().forEach(grantedAuthority -> log.info(grantedAuthority.getAuthority()));
+
+        return ApiResponse.<List<AccountResponse>>builder()
+                .result(accountService.getAllAccounts())
+                .build();
     }
 
     @GetMapping("/{accountId}")
+    ApiResponse<AccountResponse> getAccount(@PathVariable("accountId") String accountId){
+        return ApiResponse.<AccountResponse>builder()
+                .result(accountService.getAccount(accountId))
+                .build();
+    }
 
-    AccountResponse getAccount(@PathVariable("accountId") String accountId){
-
-        return accountService.getAccount(accountId);
+    @GetMapping("/myInfo")
+    ApiResponse<AccountResponse> getMyInfo(){
+        return ApiResponse.<AccountResponse>builder()
+                .result(accountService.getMyInfo())
+                .build();
+    }
+    @DeleteMapping("/{accountId}")
+    ApiResponse<String> deleteAccount(@PathVariable String accountId){
+        accountService.deleteAccount(accountId);
+        return ApiResponse.<String>builder()
+                .result("User has been deleted")
+                .build();
     }
 
     @PutMapping("/{accountId}")
-
-    AccountResponse updateAccount(@PathVariable String accountId, @RequestBody AccountUpdateRequest request){
-
-        return accountService.updateAccount(accountId, request);
-    }
-
-    @DeleteMapping("/{accountId}")
-    String deleteUser(@PathVariable String accountId) {
-        accountService.deleteAccount(accountId);
-        return "Account has been deleted";
+    ApiResponse<AccountResponse> updateUser(@PathVariable String accountId, @RequestBody AccountUpdateRequest request){
+        return ApiResponse.<AccountResponse>builder()
+                .result(accountService.updateAccount(accountId, request))
+                .build();
     }
 }

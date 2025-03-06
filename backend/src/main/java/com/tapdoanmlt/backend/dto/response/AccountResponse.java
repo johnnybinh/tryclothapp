@@ -3,6 +3,8 @@ package com.tapdoanmlt.backend.dto.response;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 
+import java.util.Set;
+
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
@@ -11,8 +13,8 @@ import lombok.experimental.FieldDefaults;
 public class AccountResponse {
     String id;
     String username;
-    String password;
     String firstName;
     String lastName;
     String email;
+    Set<String> roles;
 }

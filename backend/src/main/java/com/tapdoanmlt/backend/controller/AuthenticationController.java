@@ -22,7 +22,7 @@ import java.text.ParseException;
 public class AuthenticationController {
     AuthenticationService authenticationService;
 
-    @PostMapping("/login")
+    @PostMapping("/token")
     ApiResponse<AuthenticationResponse> authenticate(@RequestBody AuthenticationRequest request) throws KeyLengthException {
         var result = authenticationService.isAuthenticated(request);
         return ApiResponse.<AuthenticationResponse>builder()
@@ -31,7 +31,7 @@ public class AuthenticationController {
     }
 
     @PostMapping("/introspect")
-    ApiResponse<IntrospectResponse> authenticate(@RequestBody IntrospectRequest request) throws JOSEException, ParseException {
+    ApiResponse<IntrospectResponse> introspect(@RequestBody IntrospectRequest request) throws JOSEException, ParseException {
         var result = authenticationService.isIntrospect (request);
         return ApiResponse.<IntrospectResponse>builder()
                 .result(result)
