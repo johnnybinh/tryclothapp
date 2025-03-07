@@ -1,6 +1,7 @@
 // AccountCreationRequest.java
 package com.tapdoanmlt.backend.dto.request;
 
+import com.tapdoanmlt.backend.validator.EmailConstraint;
 import jakarta.validation.constraints.Size;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
@@ -18,5 +19,7 @@ public class AccountCreationRequest {
     String password;
     String firstName;
     String lastName;
+
+    @EmailConstraint(message = "INVALID_EMAIL")
     String email;
 }
