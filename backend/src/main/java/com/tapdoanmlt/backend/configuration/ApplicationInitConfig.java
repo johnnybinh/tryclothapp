@@ -21,6 +21,7 @@ import java.util.HashSet;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 @Slf4j
 public class ApplicationInitConfig {
+    PasswordEncoder passwordEncoder;
 
     @Bean
     ApplicationRunner applicationRunner(AccountRepository accountRepository, ApplicationContext applicationContext){
@@ -28,22 +29,16 @@ public class ApplicationInitConfig {
             if (accountRepository.findByUsername("admin").isEmpty()){
                 var roles = new HashSet<String>();
                 roles.add(Role.ADMIN.name());
-                PasswordEncoder passwordEncoder = applicationContext.getBean(PasswordEncoder.class);
 
                 Account account = Account.builder()
                         .username("admin")
                         .password(passwordEncoder.encode("admin"))
-                        .roles(roles)
+//                        .roles(roles)
                         .build();
 
                 accountRepository.save(account);
                 log.warn("admin user has been created with default password: admin, please change it");
             }
         };
-    }
-
-    @Bean
-    PasswordEncoder passwordEncoder(){
-        return new BCryptPasswordEncoder(10);
     }
 }

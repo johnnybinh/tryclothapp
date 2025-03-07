@@ -1,5 +1,7 @@
 package com.tapdoanmlt.backend.dto.response;
 
+import com.tapdoanmlt.backend.dto.request.RoleRequest;
+import com.tapdoanmlt.backend.entity.Role;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 
@@ -16,5 +18,5 @@ public class AccountResponse {
     String firstName;
     String lastName;
     String email;
-    Set<String> roles;
+    Set<RoleResponse> roles;
 }

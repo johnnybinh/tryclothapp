@@ -9,6 +9,7 @@ import com.tapdoanmlt.backend.exception.AppException;
 import com.tapdoanmlt.backend.exception.ErrorCode;
 import com.tapdoanmlt.backend.mapstruct.AccountMapper;
 import com.tapdoanmlt.backend.repository.AccountRepository;
+import com.tapdoanmlt.backend.repository.RoleRepository;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -31,8 +32,8 @@ import java.util.List;
 public class AccountService {
 
     AccountRepository accountRepository;
-
-
+    PasswordEncoder passwordEncoder;
+    RoleRepository roleRepository;
     AccountMapper accountMapper;
 
     public AccountResponse createAccount(AccountCreationRequest request){
@@ -46,7 +47,7 @@ public class AccountService {
         HashSet<String> roles = new HashSet<>();
         roles.add(Role.USER.name());
 
-        account.setRoles(roles);
+//        account.setRoles(roles);
 
         return accountMapper.toAccountResponse(accountRepository.save(account));
     }
@@ -66,6 +67,10 @@ public class AccountService {
                 .orElseThrow(() -> new AppException(ErrorCode.ACCOUNT_NOT_EXISTED));
 
         accountMapper.updateAccount(account, request);
+        account.setPassword(passwordEncoder.encode(request.getPassword()));
+
+        var roles = roleRepository.findAllById(request.getRoles());
+        account.setRoles(new HashSet<>(roles));
 
         return accountMapper.toAccountResponse(accountRepository.save(account));
     }
@@ -75,7 +80,7 @@ public class AccountService {
         accountRepository.deleteById(accountId);
     }
 
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasRole('APPROVE_POST')")
     public List<AccountResponse> getAllAccounts(){
         log.info("In method get Accounts");
         return accountRepository.findAll().stream()
