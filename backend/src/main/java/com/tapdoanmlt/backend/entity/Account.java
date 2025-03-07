@@ -1,5 +1,6 @@
 package com.tapdoanmlt.backend.entity;
 
+import com.tapdoanmlt.backend.validator.EmailConstraint;
 import jakarta.persistence.*;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
