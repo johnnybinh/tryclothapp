@@ -24,7 +24,7 @@ const MockUserData: User[] = [
 
 const UserPage = () => {
   return (
-    <div className="p-20">
+    <div className="p-20 max-sm:p-5">
       <h1 className="m-2 font-bold text-2xl">User</h1>
       <DataTable data={MockUserData} columns={UserColumnsDef} />
     </div>

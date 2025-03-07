@@ -76,7 +76,7 @@ const mockData: item[] = [
 
 const ItemPage = () => {
   return (
-    <div className="p-20">
+    <div className="p-20 max-sm:p-5">
       <h1 className="m-2 font-bold text-2xl">Items</h1>
       <div>
         <DataTable columns={ItenColumnsDef} data={mockData} />

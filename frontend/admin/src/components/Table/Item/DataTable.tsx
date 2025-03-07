@@ -56,7 +56,7 @@ export function DataTable<TData, TValue>({
   return (
     <div className="flex flex-col gap-2">
       <Input
-        className="w-1/4"
+        className="w-1/4 max-sm:w-1/2"
         placeholder="Enter Name"
         value={(table.getColumn("name")?.getFilterValue() as string) ?? ""}
         onChange={(event) =>
