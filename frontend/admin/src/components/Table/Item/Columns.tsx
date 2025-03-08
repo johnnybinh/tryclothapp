@@ -51,3 +51,15 @@ export const UserColumnsDef: ColumnDef<User>[] = [
     cell: ({ row }) => <Button>View</Button>,
   },
 ];
+
+enum OrderStatus {
+  PENDING,
+  SUCCESS,
+  FAILED,
+}
+
+export type Order = {
+  id: number;
+  amount: number;
+  status: OrderStatus;
+};
