@@ -6,6 +6,7 @@ import RootLayout from "./page/RootLayout.tsx";
 import LoginPage from "./page/LoginPage.tsx";
 import ErrorPage from "./page/ErrorPage.tsx";
 import Homepage from "./page/Homepage.tsx";
+import UserPage from "./page/UserPage.tsx";
 import ItemPage from "./page/ItemPage.tsx";
 import { ThemeProvider } from "./components/theme-provider";
 import "./index.css";
@@ -26,6 +27,10 @@ const BrowserRouter = createBrowserRouter([
       {
         path: "/item",
         element: <ItemPage />,
+      },
+      {
+        path: "/user",
+        element: <UserPage />,
       },
     ],
   },
