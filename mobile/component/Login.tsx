@@ -1,9 +1,55 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, StyleSheet } from 'react-native';
-import {Link, router} from 'expo-router';
-import {Ionicons} from "@expo/vector-icons";
+import { Link, router } from 'expo-router';
+import { Ionicons } from "@expo/vector-icons";
+import Toast from 'react-native-toast-message';
 
 const LoginScreen = () => {
+    const [username, setUsername] = useState("");
+    const [password, setPassword] = useState("");
+
+    const handleSubmit = async () => {
+        try {
+            const response = await fetch("http://localhost:8080/tryclothapp/auth/token", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify({
+                    username: username,
+                    password: password,
+                }),
+            });
+
+            const data = await response.json();
+
+            if (data.code !== 1000) {
+                Toast.show({
+                    type: 'error',
+                    text1: 'Login Failed',
+                    text2: 'Invalid username or password',
+                });
+                return;
+            }
+
+            Toast.show({
+                type: 'success',
+                text1: 'Login Successful',
+                text2: 'Welcome back!',
+            });
+
+            setTimeout(() => {
+                router.push("/(tabs)/home/home_screen");
+            }, 1000);
+        } catch (error) {
+            Toast.show({
+                type: 'error',
+                text1: 'Error',
+                text2: 'An error occurred. Please try again.',
+            });
+        }
+    };
+
     return (
         <View style={styles.container}>
             <TouchableOpacity onPress={() => router.back()} style={styles.backButtonContainer}>
@@ -12,11 +58,23 @@ const LoginScreen = () => {
             </TouchableOpacity>
             <Text style={styles.title}>Welcome back <Text style={styles.wave}>👋</Text></Text>
             <Text style={styles.subtitle}>Enter your Credentials below</Text>
-            <TextInput style={styles.input} placeholder="Email" keyboardType="email-address" />
-            <TextInput style={styles.input} placeholder="Password" secureTextEntry />
+            <TextInput
+                style={styles.input}
+                placeholder="Username"
+                keyboardType="default"
+                value={username}
+                onChangeText={setUsername}
+            />
+            <TextInput
+                style={styles.input}
+                placeholder="Password"
+                secureTextEntry
+                value={password}
+                onChangeText={setPassword}
+            />
             <Text style={styles.forgotPassword}>Forgot password?</Text>
 
-            <TouchableOpacity style={styles.button}>
+            <TouchableOpacity style={styles.button} onPress={handleSubmit}>
                 <Text style={styles.buttonText}>Sign In</Text>
             </TouchableOpacity>
             <Text style={styles.footerText}>
@@ -25,6 +83,7 @@ const LoginScreen = () => {
                     <Text style={styles.signUp}>Sign Up</Text>
                 </Link>
             </Text>
+            <Toast />
         </View>
     );
 };

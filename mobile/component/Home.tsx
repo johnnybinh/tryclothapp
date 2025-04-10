@@ -1,16 +1,18 @@
 import React from 'react';
-import { View, Text, Image, ScrollView, TextInput, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, Text, Image, ScrollView, TextInput, TouchableOpacity, StyleSheet, Dimensions } from 'react-native';
 import { FontAwesome } from '@expo/vector-icons';
 import Header from "@/component/Header";
 import Footer from "@/component/Footer";
 
+const { width: screenWidth, height: screenHeight } = Dimensions.get('window');
+
 const HomeScreen = () => {
     return (
         <View style={styles.container}>
-            {/*// Header*/}
+            {/* Header */}
             <Header/>
 
-            {/*// Main Content*/}
+            {/* Main Content */}
             <ScrollView style={styles.mainContent}>
                 <Text style={styles.sectionTitle}>Featured</Text>
                 <ScrollView horizontal style={styles.horizontalScroll}>
@@ -48,7 +50,7 @@ const HomeScreen = () => {
                 </View>
             </ScrollView>
 
-            {/*// Footer*/}
+            {/* Footer */}
             <Footer/>
         </View>
     );
@@ -67,7 +69,7 @@ const styles = StyleSheet.create({
         marginVertical: 16,
     },
     productCard: {
-        width: 200,
+        width: screenWidth * 0.8,
         backgroundColor: 'white',
         borderRadius: 10,
         shadowColor: '#000',
@@ -79,7 +81,7 @@ const styles = StyleSheet.create({
     },
     productImage: {
         width: '100%',
-        height: 200,
+        height: screenWidth * 0.5,
         borderTopLeftRadius: 10,
         borderTopRightRadius: 10,
     },
