@@ -1,29 +1,131 @@
-import { Link, router } from 'expo-router';
-import React from 'react';
-import { View, Text, TextInput, TouchableOpacity, StyleSheet } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import React, { useState } from 'react';
+import { View, Text, TextInput, TouchableOpacity, StyleSheet, SafeAreaView } from 'react-native';
+import { setToken } from "@/service/localStorageService";
+import { router } from "expo-router";
 
-const RegisterScreen = () => {
+const App = () => {
+    const [firstName, setFirstName] = useState("");
+    const [lastName, setLastName] = useState("");
+    const [username, setUsername] = useState("");
+    const [password, setPassword] = useState("");
+    const [email, setEmail] = useState("");
+    const [errorMessages, setErrorMessages] = useState({
+        username:"",
+        password: "",
+        email: "",
+    });
+
+    const handleSubmit = async () => {
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        const errors = { username: "", password: "", email: "" };
+
+        if (!emailRegex.test(email)) {
+            errors.email = "Invalid email format";
+        }
+
+        if (password.length < 8) {
+            errors.password = "Password must be at least 8 characters";
+        }
+
+        if (username.length < 3) {
+            errors.username = "Username must be at least 3 characters";
+        }
+
+        setErrorMessages(errors);
+
+        // Nếu có lỗi, dừng việc gửi form
+        if (errors.username || errors.password || errors.email) {
+            return;
+        }
+
+        try {
+            const response = await fetch("http://localhost:8080/tryclothapp/accounts", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify({
+                    username: username,
+                    password: password,
+                    firstName: firstName,
+                    lastName: lastName,
+                    email: email,
+                }),
+            });
+
+            const data = await response.json();
+
+            if (data.code !== 1000) {
+                throw new Error(data.message);
+            }
+
+            router.push("/(tabs)/home/login");
+        } catch (error) {
+            setErrorMessages((prev) => ({
+                ...prev,
+                username: (error as Error).message,
+            }));
+        }
+    };
 
     return (
-        <View style={styles.container}>
-            <TouchableOpacity onPress={() => router.back()} style={styles.backButtonContainer}>
-                <Ionicons name="arrow-back" size={24} color="black" />
-                <Text style={styles.backButtonText}>Back to Login</Text>
-            </TouchableOpacity>
-            <Text style={styles.welcomeText}>
-                Welcome <Text style={styles.wave}>👋</Text>
-            </Text>
-            <Text style={styles.subText}>Enter your Credentials below</Text>
+        <SafeAreaView style={styles.container}>
+            <View style={styles.formContainer}>
+                <Text style={styles.title}>Welcome <Text style={styles.wave}>👋</Text></Text>
+                <Text style={styles.subtitle}>Enter your Credentials below</Text>
 
-            <TextInput style={styles.input} placeholder="Name" />
-            <TextInput style={styles.input} placeholder="Email" />
-            <TextInput style={styles.input} placeholder="Password" secureTextEntry />
+                <View style={styles.row}>
+                    <TextInput
+                        style={[styles.input, styles.halfInput]}
+                        placeholder="First Name"
+                        keyboardType="default"
+                        value={firstName}
+                        onChangeText={setFirstName}
+                    />
+                    <TextInput
+                        style={[styles.input, styles.halfInput]}
+                        placeholder="Last Name"
+                        keyboardType="default"
+                        value={lastName}
+                        onChangeText={setLastName}
+                    />
+                </View>
+                <TextInput
+                    style={styles.input}
+                    placeholder="Username"
+                    keyboardType="default"
+                    value={username}
+                    onChangeText={setUsername}
+                />
+                {errorMessages.username ? <Text style={styles.errorText}>{errorMessages.username}</Text> : null}
 
-            <TouchableOpacity style={styles.button}>
-                <Text style={styles.buttonText}>Sign up</Text>
-            </TouchableOpacity>
-        </View>
+                <TextInput
+                    style={styles.input}
+                    placeholder="Password"
+                    secureTextEntry
+                    value={password}
+                    onChangeText={setPassword}
+                />
+                {errorMessages.password ? <Text style={styles.errorText}>{errorMessages.password}</Text> : null}
+
+                <TextInput
+                    style={styles.input}
+                    placeholder="Email"
+                    keyboardType="email-address"
+                    value={email}
+                    onChangeText={setEmail}
+                />
+                {errorMessages.email ? <Text style={styles.errorText}>{errorMessages.email}</Text> : null}
+
+                <TouchableOpacity style={styles.button} onPress={handleSubmit}>
+                    <Text style={styles.buttonText}>Sign Up</Text>
+                </TouchableOpacity>
+
+                <Text style={styles.footerText}>
+                    Already have an account? <Text style={styles.signInText}>Sign In</Text>
+                </Text>
+            </View>
+        </SafeAreaView>
     );
 };
 
@@ -32,65 +134,76 @@ const styles = StyleSheet.create({
         flex: 1,
         justifyContent: 'center',
         alignItems: 'center',
-        backgroundColor: '#F3F4F6',
-        padding: 16,
+        backgroundColor: '#f3f4f6',
     },
-    backButtonContainer: {
-        position: 'absolute',
-        top: 60,
-        left: 16,
-        flexDirection: 'row',
-        alignItems: 'center',
+    formContainer: {
+        width: '90%',
+        backgroundColor: 'white',
+        padding: 20,
+        borderRadius: 10,
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.1,
+        shadowRadius: 8,
+        elevation: 5,
     },
-    welcomeText: {
+    title: {
         fontSize: 24,
         fontWeight: 'bold',
         textAlign: 'center',
-        marginBottom: 8,
+        marginBottom: 10,
     },
     wave: {
         fontSize: 24,
     },
-    subText: {
-        fontSize: 16,
-        color: '#4B5563',
+    subtitle: {
+        fontSize: 14,
+        color: '#4b5563',
         textAlign: 'center',
-        marginBottom: 24,
+        marginBottom: 20,
+    },
+    row: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
     },
     input: {
-        width: '100%',
-        padding: 12,
+        height: 40,
+        borderColor: '#e5e7eb',
         borderWidth: 1,
-        borderColor: '#E5E7EB',
-        borderRadius: 8,
-        backgroundColor: '#FFFFFF',
-        marginBottom: 16,
+        borderRadius: 5,
+        paddingHorizontal: 10,
+        marginBottom: 10,
+        backgroundColor: '#f9fafb',
+    },
+    halfInput: {
+        flex: 1,
+        marginRight: 5,
     },
     button: {
-        width: '100%',
-        padding: 12,
-        backgroundColor: '#8B5CF6',
-        borderRadius: 8,
+        backgroundColor: '#8b5cf6',
+        paddingVertical: 10,
+        borderRadius: 5,
         alignItems: 'center',
-        marginBottom: 16,
+        marginTop: 10,
     },
     buttonText: {
-        color: '#FFFFFF',
+        color: 'white',
         fontWeight: 'bold',
-    },
-    backButtonText: {
-        color: '#8B5CF6',
-        fontWeight: 'bold',
-        marginLeft: 8,
     },
     footerText: {
-        fontSize: 14,
-        color: '#4B5563',
+        textAlign: 'center',
+        color: '#4b5563',
+        marginTop: 20,
     },
     signInText: {
-        color: '#000000',
         fontWeight: 'bold',
+        color: 'black',
+    },
+    errorText: {
+        color: 'red',
+        fontSize: 12,
+        marginBottom: 10,
     },
 });
 
-export default RegisterScreen;
+export default App;
