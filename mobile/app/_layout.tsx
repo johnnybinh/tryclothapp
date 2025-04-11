@@ -1,26 +1,29 @@
 import { Stack } from "expo-router";
+import "@/global.css";
+import { GluestackUIProvider } from "@/components/ui/gluestack-ui-provider";
 import React from "react";
 
 export default function RootLayout() {
   return (
-      <Stack
-          screenOptions={{
-            headerStyle: {
-              backgroundColor: "#6200ee",
-            },
-            headerTintColor: "#fff",
-            headerTitleStyle: {
-              fontWeight: "bold",
-            },
-          }}
+    <GluestackUIProvider mode="light"><Stack
+        screenOptions={{
+          headerStyle: {
+            backgroundColor: "#6200ee",
+          },
+          headerTintColor: "#fff",
+          headerTitleStyle: {
+            fontWeight: "bold",
+          },
+          gestureEnabled: false,
+        }}
       >
         <Stack.Screen
-            name="(tabs)"
-            options={{
-              title: "Mood Tracker",
-              headerShown: false,
-            }}
+          name="(tabs)"
+          options={{
+            title: "Mood Tracker",
+            headerShown: false,
+          }}
         />
-      </Stack>
+      </Stack></GluestackUIProvider>
   );
 }
