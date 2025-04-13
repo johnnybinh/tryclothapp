@@ -18,7 +18,7 @@ const LoginScreen = () => {
   const handleSubmit = async () => {
     try {
       const response = await fetch(
-        "http://localhost:8080/tryclothapp/auth/token",
+        "http://localhost:8888/api/v1/tryclothapp/auth/token",
         {
           method: "POST",
           headers: {
@@ -62,6 +62,10 @@ const LoginScreen = () => {
     }
   };
 
+  const handleSignUp = () => {
+    router.push("/(tabs)/auth/register");
+  }
+
   return (
     <View style={styles.container}>
       <TouchableOpacity
@@ -69,7 +73,7 @@ const LoginScreen = () => {
         style={styles.backButtonContainer}
       >
         <Ionicons name="arrow-back" size={24} color="black" />
-        <Text style={styles.backButtonText}>Back to Welcome</Text>
+        <Text style={styles.backButtonText}>Welcome</Text>
       </TouchableOpacity>
       <Text style={styles.title}>
         Welcome back <Text style={styles.wave}>👋</Text>
@@ -96,9 +100,8 @@ const LoginScreen = () => {
       </TouchableOpacity>
       <Text style={styles.footerText}>
         Don't have an account?
-        <Link href={"/(tabs)/home/register"}>
-          <Text style={styles.signUp}>Sign Up</Text>
-        </Link>
+          <Text style={styles.signUp} onPress={handleSignUp}>Sign Up</Text>
+
       </Text>
       <Toast />
     </View>

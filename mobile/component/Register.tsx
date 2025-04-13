@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, StyleSheet, SafeAreaView } from 'react-native';
 import { setToken } from "@/service/localStorageService";
 import { router } from "expo-router";
+import Toast from "react-native-toast-message";
 
 const App = () => {
     const [firstName, setFirstName] = useState("");
@@ -33,7 +34,6 @@ const App = () => {
 
         setErrorMessages(errors);
 
-        // Nếu có lỗi, dừng việc gửi form
         if (errors.username || errors.password || errors.email) {
             return;
         }
@@ -56,10 +56,20 @@ const App = () => {
             const data = await response.json();
 
             if (data.code !== 1000) {
-                throw new Error(data.message);
+                Toast.show({
+                    type: "error",
+                    text1: "Register Failed",
+                    text2: "Please try again",
+                });
             }
 
-            router.push("/(tabs)/home/login");
+            Toast.show({
+                type: "success",
+                text1: "Register Successful",
+                text2: "Welcome to TryCloth!",
+            });
+
+            router.back();
         } catch (error) {
             setErrorMessages((prev) => ({
                 ...prev,
@@ -67,6 +77,10 @@ const App = () => {
             }));
         }
     };
+
+    const handleSignIn = () => {
+        router.back();
+    }
 
     return (
         <SafeAreaView style={styles.container}>
@@ -122,7 +136,7 @@ const App = () => {
                 </TouchableOpacity>
 
                 <Text style={styles.footerText}>
-                    Already have an account? <Text style={styles.signInText}>Sign In</Text>
+                    Already have an account? <Text style={styles.signInText} onPress={handleSignIn}>Sign In</Text>
                 </Text>
             </View>
         </SafeAreaView>
