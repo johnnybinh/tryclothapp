@@ -1,15 +1,18 @@
 package com.tapdoanmlt.backend.service;
 
+import com.tapdoanmlt.backend.constant.PredefinedRole;
 import com.tapdoanmlt.backend.dto.request.AccountCreationRequest;
 import com.tapdoanmlt.backend.dto.request.AccountUpdateRequest;
 import com.tapdoanmlt.backend.dto.response.AccountResponse;
 import com.tapdoanmlt.backend.entity.Account;
-import com.tapdoanmlt.backend.enums.Role;
+import com.tapdoanmlt.backend.entity.Role;
 import com.tapdoanmlt.backend.exception.AppException;
 import com.tapdoanmlt.backend.exception.ErrorCode;
 import com.tapdoanmlt.backend.mapstruct.AccountMapper;
+import com.tapdoanmlt.backend.mapstruct.ProfileMapper;
 import com.tapdoanmlt.backend.repository.AccountRepository;
 import com.tapdoanmlt.backend.repository.RoleRepository;
+import com.tapdoanmlt.backend.repository.httpclient.ProfileClient;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -35,21 +38,27 @@ public class AccountService {
     PasswordEncoder passwordEncoder;
     RoleRepository roleRepository;
     AccountMapper accountMapper;
+    ProfileMapper profileMapper;
+    ProfileClient profileClient;
 
     public AccountResponse createAccount(AccountCreationRequest request){
-        if (accountRepository.existsByUsername(request.getUsername()))
-            throw new AppException(ErrorCode.ACCOUNT_EXISTED);
+        if (accountRepository.existsByUsername(request.getUsername())) throw new AppException(ErrorCode.ACCOUNT_EXISTED);
 
         Account account = accountMapper.toAccount(request);
-        PasswordEncoder passwordEncoder = new BCryptPasswordEncoder(10);
         account.setPassword(passwordEncoder.encode(request.getPassword()));
 
-        HashSet<String> roles = new HashSet<>();
-        roles.add(Role.USER.name());
+        HashSet<Role> roles = new HashSet<>();
+        roleRepository.findById(PredefinedRole.USER_ROLE).ifPresent(roles::add);
 
-//        account.setRoles(roles);
+        account.setRoles(roles);
+        account = accountRepository.save(account);
 
-        return accountMapper.toAccountResponse(accountRepository.save(account));
+        var profileRequest = profileMapper.toProfileCreationRequest(request);
+        profileRequest.setUserId(account.getId());
+        System.out.println(account.getId());
+        profileClient.createProfile(profileRequest);
+
+        return accountMapper.toAccountResponse(account);
     }
 
     public AccountResponse getMyInfo(){

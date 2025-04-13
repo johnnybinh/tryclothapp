@@ -14,13 +14,14 @@ export default function RootLayout() {
           headerTitleStyle: {
             fontWeight: "bold",
           },
+            headerShown: false,
           gestureEnabled: false,
         }}
       >
         <Stack.Screen
           name="(tabs)"
           options={{
-            title: "Mood Tracker",
+            title: "TapdoanMLT",
             headerShown: false,
           }}
         />
