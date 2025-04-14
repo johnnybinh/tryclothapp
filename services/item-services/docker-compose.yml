@@ -1,0 +1,9 @@
+services:
+  item-db:
+    image: mysql:80
+    environment:
+      - MYSQL_ROOT_PASSWORD=root
+      - MYSQL_DATABASE=itemdb
+    ports:
+      - "3306:3306/tcp"
+    restart: unless-stopped

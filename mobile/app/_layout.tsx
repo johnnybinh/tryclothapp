@@ -5,7 +5,8 @@ import React from "react";
 
 export default function RootLayout() {
   return (
-    <GluestackUIProvider mode="light"><Stack
+    <GluestackUIProvider mode="light">
+      <Stack
         screenOptions={{
           headerStyle: {
             backgroundColor: "#6200ee",
@@ -14,6 +15,7 @@ export default function RootLayout() {
           headerTitleStyle: {
             fontWeight: "bold",
           },
+          headerShown: false,
           gestureEnabled: false,
         }}
       >
@@ -24,6 +26,7 @@ export default function RootLayout() {
             headerShown: false,
           }}
         />
-      </Stack></GluestackUIProvider>
+      </Stack>
+    </GluestackUIProvider>
   );
 }
