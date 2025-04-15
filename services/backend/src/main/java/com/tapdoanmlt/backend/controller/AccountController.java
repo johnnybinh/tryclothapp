@@ -23,7 +23,7 @@ import java.util.List;
 public class AccountController {
     AccountService accountService;
 
-    @PostMapping
+    @PostMapping("/registration")
     ApiResponse<AccountResponse> createAccount(@RequestBody @Valid AccountCreationRequest request){
         return ApiResponse.<AccountResponse>builder()
                 .result(accountService.createAccount(request))

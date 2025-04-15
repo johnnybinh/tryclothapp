@@ -30,7 +30,7 @@ import java.util.List;
 @EnableMethodSecurity
 public class SecurityConfig {
 
-    private final String[] PUBLIC_ENDPOINTS = {"/accounts",
+    private final String[] PUBLIC_ENDPOINTS = {"/accounts/registration",
             "/auth/token", "/auth/introspect" , "/auth/logout" , "/auth/refresh"
     };
 
