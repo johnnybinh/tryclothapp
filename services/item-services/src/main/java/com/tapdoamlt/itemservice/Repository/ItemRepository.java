@@ -9,3 +9,5 @@ import org.springframework.stereotype.Repository;
 public interface ItemRepository extends JpaRepository<Item, Integer> {
   public List<Item> findByItemNameContaining(String name);
 }
+
+// code by Nguyen The Binh
