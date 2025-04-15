@@ -1,7 +1,5 @@
 package com.tapdoanmlt.profile.dto.response;
 
-import java.time.LocalDate;
-
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 
