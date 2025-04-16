@@ -38,6 +38,14 @@ import lombok.RequiredArgsConstructor;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 
+/* Note from the developer of this module
+ * I Yonked this shit from the internet
+ * Don't ask me why
+ * Source: "https://jxausea.medium.com/springboot-integrated-minio-quick-start-tutorial-8ef1afe3f9e5"
+ * Like a very Respectable Dr Who taught Computer Architecture's Lab: "Don't ask me, i don't know"
+ * Best Regards, NTB
+ */
+
 @Slf4j
 @Component
 @RequiredArgsConstructor
