@@ -18,7 +18,7 @@ export default function camera() {
         <Text style={styles.message}>
           We need your permission to show the camera
         </Text>
-        <Button onPress={requestPermission} title="grant permission" />
+        <Button onPress={requestPermission} title="Request permission" />
       </View>
     );
   }
