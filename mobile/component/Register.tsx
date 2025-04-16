@@ -39,7 +39,7 @@ const App = () => {
         }
 
         try {
-            const response = await fetch("http://localhost:8080/tryclothapp/accounts", {
+            const response = await fetch("http://localhost:8888/api/v1/tryclothapp/accounts/registration", {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",

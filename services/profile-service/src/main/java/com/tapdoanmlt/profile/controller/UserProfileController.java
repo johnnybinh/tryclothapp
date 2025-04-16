@@ -18,7 +18,7 @@ import java.util.List;
 public class UserProfileController {
     UserProfileService userProfileService;
 
-    @PostMapping("/users/registration")
+    @PostMapping("/users")
     UserProfileResponse createProfile(@RequestBody ProfileCreationRequest request) {
         return userProfileService.createProfile(request);
     }
