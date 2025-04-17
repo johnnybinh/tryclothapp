@@ -8,4 +8,6 @@ import lombok.Data;
 public class ItemRequest {
   public String itemName;
   public MultipartFile[] files;
+  public String categories;
+  public Long price;
 }
