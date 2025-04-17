@@ -19,6 +19,10 @@ public class CategoryServices {
     return categoryRepository.findAll();
   }
 
+  public Categories findCategoriesByName(String name) {
+    return categoryRepository.findByCategoryNameContains(name);
+  }
+
   public Categories createCategories(String name) {
     Categories newCat = Categories.builder().categoryName(name).build();
     categoryRepository.save(newCat);

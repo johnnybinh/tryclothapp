@@ -18,7 +18,6 @@ public class DatabaseConfig {
   public CommandLineRunner init() {
     return args -> {
       Categories[] catList = {
-          Categories.builder().categoryName("T-shirt").build(),
           Categories.builder().categoryName("Shirt").build(),
           Categories.builder().categoryName("Pants").build(),
           Categories.builder().categoryName("Trousers").build(),

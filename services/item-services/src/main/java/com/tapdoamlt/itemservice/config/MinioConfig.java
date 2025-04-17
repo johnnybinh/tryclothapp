@@ -24,4 +24,5 @@ public class MinioConfig {
         .credentials(accessKey, accessSecret)
         .build();
   }
+
 }
