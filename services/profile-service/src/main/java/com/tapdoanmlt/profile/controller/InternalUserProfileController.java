@@ -1,15 +1,17 @@
 package com.tapdoanmlt.profile.controller;
 
-import com.tapdoanmlt.profile.dto.response.ApiResponse;
-import com.tapdoanmlt.profile.dto.request.ProfileCreationRequest;
-import com.tapdoanmlt.profile.dto.response.UserProfileResponse;
-import com.tapdoanmlt.profile.service.UserProfileService;
-import lombok.AccessLevel;
-import lombok.RequiredArgsConstructor;
-import lombok.experimental.FieldDefaults;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
+
+import com.tapdoanmlt.profile.dto.request.ProfileCreationRequest;
+import com.tapdoanmlt.profile.dto.response.ApiResponse;
+import com.tapdoanmlt.profile.dto.response.UserProfileResponse;
+import com.tapdoanmlt.profile.service.UserProfileService;
+
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
+import lombok.experimental.FieldDefaults;
 
 @RestController
 @RequiredArgsConstructor

@@ -1,5 +1,7 @@
 package com.tapdoanmlt.profile.controller;
 
+import java.util.List;
+
 import org.springframework.web.bind.annotation.*;
 
 import com.tapdoanmlt.profile.dto.request.ProfileCreationRequest;
@@ -9,8 +11,6 @@ import com.tapdoanmlt.profile.service.UserProfileService;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
-
-import java.util.List;
 
 @RestController
 @RequiredArgsConstructor
