@@ -3,9 +3,7 @@ package com.tapdoamlt.itemservice.services;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.lang.reflect.Field;
 import java.util.*;
-import java.util.Locale.Category;
 import java.util.concurrent.TimeUnit;
 
 import com.tapdoamlt.itemservice.Repository.ItemRepository;
@@ -16,7 +14,6 @@ import com.tapdoamlt.itemservice.entity.Item;
 import io.minio.GetPresignedObjectUrlArgs;
 import io.minio.MinioClient;
 import io.minio.PutObjectArgs;
-import lombok.Value;
 
 @Service
 public class ItemServices {
