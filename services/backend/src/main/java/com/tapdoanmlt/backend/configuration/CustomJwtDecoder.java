@@ -1,5 +1,6 @@
 package com.tapdoanmlt.backend.configuration;
 
+import com.nimbusds.jwt.SignedJWT;
 import com.tapdoanmlt.backend.dto.request.IntrospectRequest;
 import com.tapdoanmlt.backend.repository.InvalidatedTokenRepository;
 import com.tapdoanmlt.backend.service.AuthenticationService;
@@ -29,26 +30,17 @@ public class CustomJwtDecoder implements JwtDecoder {
 
     @Override
     public Jwt decode(String token) throws JwtException {
-
         try {
-            var response = authenticationService.isIntrospect(IntrospectRequest.builder()
-                    .token(token)
-                    .build());
+            SignedJWT signedJWT = SignedJWT.parse(token);
+            return new Jwt(token,
+                    signedJWT.getJWTClaimsSet().getIssueTime().toInstant(),
+                    signedJWT.getJWTClaimsSet().getExpirationTime().toInstant(),
+                    signedJWT.getHeader().toJSONObject(),
+                    signedJWT.getJWTClaimsSet().getClaims()
+            );
 
-            if (!response.isValid())
-                throw new JwtException("Token invalid");
-        } catch (JOSEException | ParseException e) {
-            throw new JwtException(e.getMessage());
+        } catch (ParseException e) {
+            throw new RuntimeException("Invalid Token");
         }
-
-        if (Objects.isNull(nimbusJwtDecoder)) {
-            SecretKeySpec secretKeySpec = new SecretKeySpec(signerKey.getBytes(), "HS512");
-            nimbusJwtDecoder = NimbusJwtDecoder
-                    .withSecretKey(secretKeySpec)
-                    .macAlgorithm(MacAlgorithm.HS512)
-                    .build();
-        }
-
-        return nimbusJwtDecoder.decode(token);
     }
 }

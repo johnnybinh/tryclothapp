@@ -1,5 +1,9 @@
 package com.tapdoanmlt.profile.service;
 
+import java.util.List;
+import java.util.stream.Collectors;
+
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 
 import com.tapdoanmlt.profile.dto.request.ProfileCreationRequest;
@@ -33,5 +37,13 @@ public class UserProfileService {
                 userProfileRepository.findById(id).orElseThrow(() -> new RuntimeException("Profile not found"));
 
         return userProfileMapper.toUserProfileReponse(userProfile);
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    public List<UserProfileResponse> getAllProfiles() {
+        List<UserProfile> userProfiles = userProfileRepository.findAll();
+        return userProfiles.stream()
+                .map(userProfileMapper::toUserProfileReponse)
+                .collect(Collectors.toList());
     }
 }

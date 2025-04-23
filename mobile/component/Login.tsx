@@ -18,6 +18,7 @@ const LoginScreen = () => {
   const handleSubmit = async () => {
     try {
       const response = await fetch(
+          //If use real device please replace localhost with your local IP address
         "http://localhost:8888/api/v1/tryclothapp/auth/token",
         {
           method: "POST",
@@ -32,7 +33,6 @@ const LoginScreen = () => {
       );
 
       const data = await response.json();
-      console.log(data);
       if (data.code !== 1000) {
         Toast.show({
           type: "error",
