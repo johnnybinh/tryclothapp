@@ -23,12 +23,10 @@ public class ItemController {
 
   private final ItemServices itemServices;
   private final CategoryServices categoryServices;
-  private final MinioClient minioClient;
 
   public ItemController(ItemServices itemServices, CategoryServices categoryServices, MinioClient minioClient) {
     this.itemServices = itemServices;
     this.categoryServices = categoryServices;
-    this.minioClient = minioClient;
   }
 
   @PostMapping(value = "/create-new", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
