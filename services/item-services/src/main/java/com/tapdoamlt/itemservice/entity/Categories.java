@@ -28,6 +28,6 @@ public class Categories {
   @Column
   public String categoryName;
 
-  @OneToMany(mappedBy = "item")
+  @OneToMany(mappedBy = "category") // 'category' is the field name in the Item entity
   public List<Item> items;
 }

@@ -40,6 +40,12 @@
           "microphonePermission": "Allow $(PRODUCT_NAME) to access your microphone",
           "recordAudioAndroid": true
         }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "The app need access to your photos for functionality"
+        }
       ]
     ],
     "experiments": {

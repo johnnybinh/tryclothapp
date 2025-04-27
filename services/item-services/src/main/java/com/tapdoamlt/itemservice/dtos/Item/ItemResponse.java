@@ -1,0 +1,14 @@
+package com.tapdoamlt.itemservice.dtos.Item;
+
+import java.util.*;
+
+import lombok.Builder;
+import lombok.Data;
+
+@Data
+@Builder
+public class ItemResponse {
+  public String itemName;
+  public String description;
+  public List<String> tempUrl;
+}
