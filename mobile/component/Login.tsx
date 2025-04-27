@@ -7,11 +7,12 @@ import {
   StyleSheet,
 } from "react-native";
 import { Link, router } from "expo-router";
-import { Ionicons } from "@expo/vector-icons";
+import {FontAwesome, Ionicons} from "@expo/vector-icons";
 import Toast from "react-native-toast-message";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
 const LoginScreen = () => {
+  const [isPasswordVisible, setIsPasswordVisible] = useState(false);
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
 
@@ -89,10 +90,20 @@ const LoginScreen = () => {
       <TextInput
         style={styles.input}
         placeholder="Password"
-        secureTextEntry
+        secureTextEntry={!isPasswordVisible}
         value={password}
         onChangeText={setPassword}
       />
+      <TouchableOpacity
+          style={styles.eyeIcon}
+          onPress={() => setIsPasswordVisible(!isPasswordVisible)}
+      >
+        <FontAwesome
+            name={isPasswordVisible ? "eye" : "eye-slash"}
+            size={20}
+            color="#6b7280"
+        />
+      </TouchableOpacity>
       <Text style={styles.forgotPassword}>Forgot password?</Text>
 
       <TouchableOpacity style={styles.button} onPress={handleSubmit}>
@@ -173,6 +184,18 @@ const styles = StyleSheet.create({
   signUp: {
     fontWeight: "bold",
     color: "#000",
+  },
+  inputContainer: {
+    position: "relative",
+    marginBottom: 10,
+  },
+  eyeIcon: {
+    position: "absolute",
+    right: 30,
+    top: 3,
+    justifyContent: "center",
+    alignItems: "center",
+    height: "100%",
   },
 });
 

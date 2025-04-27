@@ -3,8 +3,13 @@ import { View, Text, TextInput, TouchableOpacity, StyleSheet, SafeAreaView } fro
 import { setToken } from "@/service/localStorageService";
 import { router } from "expo-router";
 import Toast from "react-native-toast-message";
+import { FontAwesome } from "@expo/vector-icons";
+import { Dimensions } from "react-native";
+
+
 
 const App = () => {
+    const [isPasswordVisible, setIsPasswordVisible] = useState(false);
     const [firstName, setFirstName] = useState("");
     const [lastName, setLastName] = useState("");
     const [username, setUsername] = useState("");
@@ -16,6 +21,25 @@ const App = () => {
         email: "",
     });
 
+
+    const validatePassword = (password: string): string[] => {
+        const errors: string[] = [];
+
+        if (!/(?=.*[a-z])/.test(password)) {
+            errors.push("Password must include at least one lowercase letter.");
+        }
+        if (!/(?=.*[A-Z])/.test(password)) {
+            errors.push("Password must include at least one uppercase letter.");
+        }
+        if (!/(?=.*\d)/.test(password)) {
+            errors.push("Password must include at least one digit.");
+        }
+        if (password.length < 8) {
+            errors.push("Password must be at least 8 characters long.");
+        }
+
+        return errors;
+    };
     const handleSubmit = async () => {
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         const errors = { username: "", password: "", email: "" };
@@ -24,12 +48,13 @@ const App = () => {
             errors.email = "Invalid email format";
         }
 
-        if (password.length < 8) {
-            errors.password = "Password must be at least 8 characters";
-        }
-
         if (username.length < 3) {
             errors.username = "Username must be at least 3 characters";
+        }
+
+        const passwordErrors = validatePassword(password);
+        if (passwordErrors.length > 0) {
+            errors.password = passwordErrors.join("\n");
         }
 
         setErrorMessages(errors);
@@ -116,11 +141,34 @@ const App = () => {
                 <TextInput
                     style={styles.input}
                     placeholder="Password"
-                    secureTextEntry
+                    secureTextEntry={!isPasswordVisible}
                     value={password}
                     onChangeText={setPassword}
                 />
-                {errorMessages.password ? <Text style={styles.errorText}>{errorMessages.password}</Text> : null}
+                <TouchableOpacity
+                    style={styles.eyeIcon}
+                    onPress={() => setIsPasswordVisible(!isPasswordVisible)}
+                >
+                    <FontAwesome
+                        name={isPasswordVisible ? "eye" : "eye-slash"}
+                        size={20}
+                        color="#6b7280"
+                    />
+                </TouchableOpacity>
+                {errorMessages.password ? (
+                    <View>
+                        {errorMessages.password.split("\n").map((error, index) => (
+                            <Text key={index} style={styles.errorText}>
+                                • {error}
+                            </Text>
+                        ))}
+                    </View>
+                ) : (
+                    <View style={styles.hintContainer}>
+                        <Text style={styles.hintText}>• At least 8 characters long</Text>
+                        <Text style={styles.hintText}>• At least one uppercase letter</Text>
+                        <Text style={styles.hintText}>• At least one digit</Text></View>
+                )}
 
                 <TextInput
                     style={styles.input}
@@ -217,6 +265,26 @@ const styles = StyleSheet.create({
         color: 'red',
         fontSize: 12,
         marginBottom: 10,
+    },
+    hintContainer: {
+        marginBottom: 10,
+    },
+    hintText: {
+        color: '#6b7280', // Gray color
+        fontSize: 12,
+        marginBottom: 5,
+    },
+    inputContainer: {
+        position: "relative",
+        marginBottom: 10,
+    },
+    eyeIcon: {
+        position: "absolute",
+        right: 30,
+        top: 3,
+        justifyContent: "center",
+        alignItems: "center",
+        height: "100%",
     },
 });
 
