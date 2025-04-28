@@ -1,10 +1,9 @@
-import * as React from 'react';
-import WelcomeScreen from '@/component/Welcome';
-
+import React from "react";
+import Welcome from "@/component/Welcome";
 
 const App = () => {
     return (
-        <WelcomeScreen />
+        <Welcome/>
     );
 };
 
