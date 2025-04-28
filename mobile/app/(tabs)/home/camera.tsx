@@ -1,8 +1,9 @@
-import { useState } from "react";
+import {useEffect, useState} from "react";
 import { Text, Image, View, StyleSheet } from "react-native";
 import * as ImagePicker from "expo-image-picker";
 import { Button, ButtonText } from "@/components/ui/button";
 import { useForm, SubmitHandler } from "react-hook-form";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 
 type tryForm = {
   content: string | null;
@@ -10,6 +11,21 @@ type tryForm = {
 };
 
 export default function camera() {
+  const [selectedCloth, setSelectedCloth] = useState<string | null>(null);
+
+  const fetchSelectedCloth = async () => {
+    try {
+      const imageUrl = await AsyncStorage.getItem("selectedCloth");
+      setSelectedCloth(imageUrl);
+    } catch (error) {
+      console.error("Error fetching selected cloth:", error);
+    }
+  };
+
+  useEffect(() => {
+    fetchSelectedCloth();
+  }, []);
+
   const { handleSubmit, setValue, watch } = useForm<tryForm>({});
   const onSubmit: SubmitHandler<tryForm> = (data) => {
     console.log(data);
@@ -44,8 +60,16 @@ export default function camera() {
         <Button onPress={() => pickImage("content")} className="w-1/2 h-12">
           <ButtonText>Upload Photos</ButtonText>
         </Button>
-        <Button className="w-1/2 h-12" variant="outline">
-          <ButtonText>Choose Cloths</ButtonText>
+        <Button
+            className="w-1/2 h-12"
+            variant="outline"
+            onPress={fetchSelectedCloth}
+        >
+          {selectedCloth ? (
+              <Image source={{ uri: selectedCloth }} style={styles.image} />
+          ) : (
+              <ButtonText>Choose Cloths</ButtonText>
+          )}
         </Button>
       </View>
       <Button
@@ -67,7 +91,8 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   image: {
-    width: 200,
-    height: 200,
+    width: 50,
+    height: 50,
+    resizeMode: "contain",
   },
 });

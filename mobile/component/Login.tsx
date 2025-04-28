@@ -74,7 +74,6 @@ const LoginScreen = () => {
         style={styles.backButtonContainer}
       >
         <Ionicons name="arrow-back" size={24} color="black" />
-        <Text style={styles.backButtonText}>Welcome</Text>
       </TouchableOpacity>
       <Text style={styles.title}>
         Welcome back <Text style={styles.wave}>👋</Text>
