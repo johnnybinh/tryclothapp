@@ -1,5 +1,6 @@
 package com.tapdoanmlt.backend.controller;
 
+import com.tapdoanmlt.backend.dto.request.ResetPasswordRequest;
 import com.tapdoanmlt.backend.dto.response.ApiResponse;
 import com.tapdoanmlt.backend.dto.request.AccountCreationRequest;
 import com.tapdoanmlt.backend.dto.request.AccountUpdateRequest;
@@ -10,6 +11,7 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
@@ -61,6 +63,15 @@ public class AccountController {
         return ApiResponse.<String>builder()
                 .result("User has been deleted")
                 .build();
+    }
+
+    @PostMapping("/reset-password")
+    public ResponseEntity<ApiResponse<?>> resetPassword(@RequestBody ResetPasswordRequest request) {
+        accountService.resetPassword(request.getEmail(), request.getNewPassword());
+        return ResponseEntity.ok(ApiResponse.builder()
+                .code(1000)
+                .message("Password updated successfully")
+                .build());
     }
 
     @PutMapping("/{accountId}")

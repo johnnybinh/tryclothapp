@@ -10,7 +10,7 @@ const { width: screenWidth } = Dimensions.get("window");
 
 
 
-const App = () => {
+const RegisterScreen = () => {
     const [isPasswordVisible, setIsPasswordVisible] = useState(false);
     const [firstName, setFirstName] = useState("");
     const [lastName, setLastName] = useState("");
@@ -232,15 +232,6 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         justifyContent: 'space-between',
     },
-    input: {
-        height: 40,
-        borderColor: '#e5e7eb',
-        borderWidth: 1,
-        borderRadius: 5,
-        paddingHorizontal: 10,
-        marginBottom: 10,
-        backgroundColor: '#f9fafb',
-    },
     halfInput: {
         flex: 1,
         marginRight: 5,
@@ -274,23 +265,35 @@ const styles = StyleSheet.create({
         marginBottom: 10,
     },
     hintText: {
-        color: '#6b7280', // Gray color
+        color: '#6b7280',
         fontSize: 12,
         marginBottom: 5,
     },
     inputContainer: {
         position: "relative",
         width: "100%",
-        marginBottom: 10,
+        marginBottom: 16,
+    },
+    input: {
+        height: 40,
+        borderColor: "#e5e7eb",
+        borderWidth: 1,
+        borderRadius: 5,
+        paddingHorizontal: 10,
+        paddingRight: 40,
+        backgroundColor: "#f9fafb",
+        marginBottom: 16,
     },
     eyeIcon: {
         position: "absolute",
         right: 10,
         top: "50%",
-        transform: [{ translateY: -10 }], // Center vertically
+        transform: [{ translateY: -12 }],
+        height: 24,
+        width: 24,
         justifyContent: "center",
         alignItems: "center",
     },
 });
 
-export default App;
+export default RegisterScreen;
