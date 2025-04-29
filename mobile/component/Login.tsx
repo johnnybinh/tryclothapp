@@ -103,7 +103,7 @@ const LoginScreen = () => {
             color="#6b7280"
         />
       </TouchableOpacity>
-      <Text style={styles.forgotPassword}>Forgot password?</Text>
+      <Text style={styles.forgotPassword} onPress={() => router.push("/(tabs)/auth/forgot_password")}>Forgot password?</Text>
 
       <TouchableOpacity style={styles.button} onPress={handleSubmit}>
         <Text style={styles.buttonText}>Sign In</Text>
@@ -159,6 +159,7 @@ const styles = StyleSheet.create({
     alignSelf: "flex-end",
     color: "#6B7280",
     marginBottom: 20,
+    cursor: "pointer",
   },
   button: {
     width: "100%",
