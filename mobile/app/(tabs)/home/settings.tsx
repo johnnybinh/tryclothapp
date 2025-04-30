@@ -32,10 +32,6 @@ const settings = () => {
   return (
       <SafeAreaView style={styles.container}>
         <View style={styles.profileContainer}>
-          <Image
-              source={{ uri: 'https://scontent.fsgn5-5.fna.fbcdn.net/v/t1.15752-9/489182994_1393908411780369_8681865797311859972_n.jpg?_nc_cat=100&ccb=1-7&_nc_sid=0024fc&_nc_eui2=AeHbZraHYpb9RCA1ghX4gi-bHBdGxHUcGtQcF0bEdRwa1JLVsyPlXaO4gWvPOaBqvB9FL-6N9CuP196TUyCiat5-&_nc_ohc=OTF7Tf-287cQ7kNvwHVaTct&_nc_oc=AdkePdy--j3SVZL93c7tDfdFtXkF6dVONbRNEX-bgRe9r6r4St0W1k2o7XnpX6FZ3p8&_nc_ad=z-m&_nc_cid=0&_nc_pt=1&_nc_zt=23&_nc_ht=scontent.fsgn5-5.fna&oh=03_Q7cD2AFgHkOp2dyc_atsTgoqnqIE3LTSK5XuCPtQUXb9aammyg&oe=68267B94' }}
-              style={styles.profileImage}
-          />
           <Text style={styles.sectionTitle}>About me</Text>
           <View style={styles.menuContainer}>
             <TouchableOpacity style={styles.menuItem} onPress={handleProfilePress}>
@@ -93,14 +89,9 @@ const styles = StyleSheet.create({
   profileContainer: {
     flex: 1,
     alignItems: 'center',
+    justifyContent: 'center',
     paddingTop: 20,
     paddingHorizontal: 20,
-  },
-  profileImage: {
-    width: 100,
-    height: 100,
-    borderRadius: 50,
-    marginBottom: 20,
   },
   sectionTitle: {
     fontSize: 24,

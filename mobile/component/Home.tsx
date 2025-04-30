@@ -4,22 +4,59 @@ import {
   Text,
   Image,
   ScrollView,
-  TextInput,
   TouchableOpacity,
   StyleSheet,
   Dimensions,
 } from "react-native";
 import { FontAwesome } from "@expo/vector-icons";
-import Header from "@/component/Header";
-import Footer from "@/component/Footer";
+import {router, useRouter} from "expo-router";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 
-const { width: screenWidth, height: screenHeight } = Dimensions.get("window");
+const { width: screenWidth } = Dimensions.get("window");
 
 const HomeScreen = () => {
+  const handleCartPress = async () => {
+    try {
+      const token = await AsyncStorage.getItem("token"); // Retrieve token from AsyncStorage
+
+      if (!token) {
+        router.push("/(tabs)/auth/login"); // Redirect to login if no token
+        return;
+      }
+
+      const response = await fetch("http://localhost:8888/api/v1/tryclothapp/auth/introspect", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ token }),
+      });
+
+      const data = await response.json();
+
+      if (response.ok && data.result.valid) {
+        router.push("/checkout");
+      } else {
+        router.push("/(tabs)/auth/login");
+      }
+    } catch (error) {
+      router.push("/(tabs)/auth/login");
+    }
+  };
+
+  const handleTryNowButton = () => {
+    router.push("/details");
+  };
+
   return (
     <View style={styles.container}>
       {/* Header */}
-      <Header />
+      <View style={styles.header}>
+        <Text style={styles.headerTitle}>Home</Text>
+        <TouchableOpacity style={styles.cartIcon} onPress={handleCartPress}>
+          <FontAwesome name="shopping-cart" size={24} color="#7C3AED" />
+        </TouchableOpacity>
+      </View>
 
       {/* Main Content */}
       <ScrollView style={styles.mainContent}>
@@ -27,21 +64,21 @@ const HomeScreen = () => {
         <ScrollView horizontal style={styles.horizontalScroll}>
           <View style={styles.productCard}>
             <Image
-              source={{ uri: "https://via.placeholder.com/200" }}
-              style={styles.productImage}
+                source={{ uri: "https://cdn.kkfashion.vn/26926-large_default/ao-thun-nu-mau-den-in-hinh-buom-asm16-35.jpg" }}
+                style={styles.productImage}
             />
             <View style={styles.productInfo}>
               <Text style={styles.productTitle}>A Shirt</Text>
               <Text style={styles.productSubtitle}>It's just a shirt</Text>
-              <TouchableOpacity style={styles.tryButton}>
+              <TouchableOpacity style={styles.tryButton} onPress={handleTryNowButton}>
                 <Text style={styles.tryButtonText}>Try now!</Text>
               </TouchableOpacity>
             </View>
           </View>
           <View style={styles.productCard}>
             <Image
-              source={{ uri: "https://via.placeholder.com/200" }}
-              style={styles.productImage}
+                source={{ uri: "https://cdn.kkfashion.vn/26926-large_default/ao-thun-nu-mau-den-in-hinh-buom-asm16-35.jpg" }}
+                style={styles.productImage}
             />
             <View style={styles.productInfo}>
               <Text style={styles.productTitle}>A Shirt</Text>
@@ -54,22 +91,35 @@ const HomeScreen = () => {
         </ScrollView>
 
         <Text style={styles.sectionTitle}>You Might Like</Text>
-        <View style={styles.productCard}>
-          <Image
-            source={{ uri: "https://via.placeholder.com/200" }}
-            style={styles.productImage}
-          />
-          <View style={styles.productInfo}>
-            <Text style={styles.productTitle}>Pants</Text>
-            <TouchableOpacity style={styles.tryButton}>
-              <Text style={styles.tryButtonText}>Try</Text>
-            </TouchableOpacity>
+        <ScrollView horizontal style={styles.horizontalScroll}>
+          <View style={styles.productCard}>
+            <Image
+                source={{ uri: "https://cdn.kkfashion.vn/26926-large_default/ao-thun-nu-mau-den-in-hinh-buom-asm16-35.jpg" }}
+                style={styles.productImage}
+            />
+            <View style={styles.productInfo}>
+              <Text style={styles.productTitle}>A Shirt</Text>
+              <Text style={styles.productSubtitle}>It's just a shirt</Text>
+              <TouchableOpacity style={styles.tryButton}>
+                <Text style={styles.tryButtonText}>Try now!</Text>
+              </TouchableOpacity>
+            </View>
           </View>
-        </View>
+          <View style={styles.productCard}>
+            <Image
+                source={{ uri: "https://cdn.kkfashion.vn/26926-large_default/ao-thun-nu-mau-den-in-hinh-buom-asm16-35.jpg" }}
+                style={styles.productImage}
+            />
+            <View style={styles.productInfo}>
+              <Text style={styles.productTitle}>A Shirt</Text>
+              <Text style={styles.productSubtitle}>It's just a shirt</Text>
+              <TouchableOpacity style={styles.tryButton}>
+                <Text style={styles.tryButtonText}>Try now!</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </ScrollView>
       </ScrollView>
-
-      {/* Footer */}
-      {/* <Footer/> */}
     </View>
   );
 };
@@ -79,6 +129,22 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: "white",
     paddingTop: 45,
+  },
+  header: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: "#f0f0f0",
+  },
+  headerTitle: {
+    fontSize: 20,
+    fontWeight: "bold",
+  },
+  cartIcon: {
+    padding: 8,
   },
   mainContent: {
     flex: 1,

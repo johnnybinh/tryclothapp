@@ -3,7 +3,7 @@ import React from 'react';
 import { View, Text, TextInput, TouchableOpacity, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
-const RegisterScreen = () => {
+const SeachScreen = () => {
 
     return (
         <View style={styles.container}>
@@ -93,4 +93,4 @@ const styles = StyleSheet.create({
     },
 });
 
-export default RegisterScreen;
+export default SeachScreen;

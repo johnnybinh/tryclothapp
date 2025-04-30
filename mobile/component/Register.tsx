@@ -6,9 +6,11 @@ import Toast from "react-native-toast-message";
 import { FontAwesome } from "@expo/vector-icons";
 import { Dimensions } from "react-native";
 
+const { width: screenWidth } = Dimensions.get("window");
 
 
-const App = () => {
+
+const RegisterScreen = () => {
     const [isPasswordVisible, setIsPasswordVisible] = useState(false);
     const [firstName, setFirstName] = useState("");
     const [lastName, setLastName] = useState("");
@@ -138,23 +140,25 @@ const App = () => {
                 />
                 {errorMessages.username ? <Text style={styles.errorText}>{errorMessages.username}</Text> : null}
 
-                <TextInput
-                    style={styles.input}
-                    placeholder="Password"
-                    secureTextEntry={!isPasswordVisible}
-                    value={password}
-                    onChangeText={setPassword}
-                />
-                <TouchableOpacity
-                    style={styles.eyeIcon}
-                    onPress={() => setIsPasswordVisible(!isPasswordVisible)}
-                >
-                    <FontAwesome
-                        name={isPasswordVisible ? "eye" : "eye-slash"}
-                        size={20}
-                        color="#6b7280"
+                <View style={styles.inputContainer}>
+                    <TextInput
+                        style={styles.input}
+                        placeholder="Password"
+                        secureTextEntry={!isPasswordVisible}
+                        value={password}
+                        onChangeText={setPassword}
                     />
-                </TouchableOpacity>
+                    <TouchableOpacity
+                        style={styles.eyeIcon}
+                        onPress={() => setIsPasswordVisible(!isPasswordVisible)}
+                    >
+                        <FontAwesome
+                            name={isPasswordVisible ? "eye" : "eye-slash"}
+                            size={20}
+                            color="#6b7280"
+                        />
+                    </TouchableOpacity>
+                </View>
                 {errorMessages.password ? (
                     <View>
                         {errorMessages.password.split("\n").map((error, index) => (
@@ -228,15 +232,6 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         justifyContent: 'space-between',
     },
-    input: {
-        height: 40,
-        borderColor: '#e5e7eb',
-        borderWidth: 1,
-        borderRadius: 5,
-        paddingHorizontal: 10,
-        marginBottom: 10,
-        backgroundColor: '#f9fafb',
-    },
     halfInput: {
         flex: 1,
         marginRight: 5,
@@ -270,22 +265,35 @@ const styles = StyleSheet.create({
         marginBottom: 10,
     },
     hintText: {
-        color: '#6b7280', // Gray color
+        color: '#6b7280',
         fontSize: 12,
         marginBottom: 5,
     },
     inputContainer: {
         position: "relative",
-        marginBottom: 10,
+        width: "100%",
+        marginBottom: 16,
+    },
+    input: {
+        height: 40,
+        borderColor: "#e5e7eb",
+        borderWidth: 1,
+        borderRadius: 5,
+        paddingHorizontal: 10,
+        paddingRight: 40,
+        backgroundColor: "#f9fafb",
+        marginBottom: 16,
     },
     eyeIcon: {
         position: "absolute",
-        right: 30,
-        top: 3,
+        right: 10,
+        top: "50%",
+        transform: [{ translateY: -12 }],
+        height: 24,
+        width: 24,
         justifyContent: "center",
         alignItems: "center",
-        height: "100%",
     },
 });
 
-export default App;
+export default RegisterScreen;
