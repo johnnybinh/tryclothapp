@@ -14,6 +14,7 @@ import {router} from "expo-router";
 const Otp = () => {
     const [otp, setOtp] = useState("");
     const [email, setEmail] = useState("");
+    const [countdown, setCountdown] = useState(60);
 
     useEffect(() => {
         const fetchEmail = async () => {
@@ -29,6 +30,16 @@ const Otp = () => {
 
         fetchEmail();
     }, []);
+
+    useEffect(() => {
+        if (countdown > 0) {
+            const timer = setInterval(() => {
+                setCountdown((prev) => prev - 1);
+            }, 1000);
+
+            return () => clearInterval(timer);
+        }
+    }, [countdown]);
 
     const handleSubmit = async () => {
         try {
@@ -91,6 +102,16 @@ const Otp = () => {
                 value={otp}
                 onChangeText={setOtp}
             />
+            <Text style={styles.subtitle}>
+                If you don't receive OTP:{" "}
+                {countdown > 0 ? (
+                    <Text style={styles.countdownText}>{countdown}s</Text>
+                ) : (
+                    <Text style={styles.signUp} onPress={handleSubmit}>
+                        Resend OTP
+                    </Text>
+                )}
+            </Text>
             <TouchableOpacity style={styles.button} onPress={handleSubmit}>
                 <Text style={styles.buttonText}>Confirm</Text>
             </TouchableOpacity>
@@ -177,6 +198,10 @@ const styles = StyleSheet.create({
         justifyContent: "center",
         alignItems: "center",
         height: "100%",
+    },
+    countdownText: {
+        fontWeight: "bold",
+        color: "#6B7280",
     },
 });
 

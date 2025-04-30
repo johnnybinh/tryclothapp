@@ -4,6 +4,7 @@ import com.tapdoanmlt.notification_service.dto.request.VerifyOtpRequest;
 import com.tapdoanmlt.notification_service.dto.response.ApiResponse;
 import com.tapdoanmlt.notification_service.dto.request.SendEmailRequest;
 import com.tapdoanmlt.notification_service.dto.response.EmailResponse;
+import com.tapdoanmlt.notification_service.exception.ErrorCode;
 import com.tapdoanmlt.notification_service.service.EmailService;
 import com.tapdoanmlt.notification_service.service.OtpStorageService;
 import lombok.AccessLevel;
@@ -52,7 +53,7 @@ public class EmailController {
         String storedOtp = otpStorageService.getOtp(email);
 
         if (storedOtp != null && storedOtp.equals(otp)) {
-            otpStorageService.removeOtp(email); // Remove OTP after successful verification
+            otpStorageService.removeOtp(email);
             return ApiResponse.<Boolean>builder()
                     .result(true)
                     .message("OTP is valid")
@@ -62,6 +63,7 @@ public class EmailController {
         return ApiResponse.<Boolean>builder()
                 .result(false)
                 .message("Invalid or expired OTP")
+                .code(ErrorCode.INVALID_KEY.getCode())
                 .build();
     }
 }
