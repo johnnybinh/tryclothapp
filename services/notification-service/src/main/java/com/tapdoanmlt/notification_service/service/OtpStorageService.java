@@ -10,17 +10,25 @@ public class OtpStorageService {
     private final ConcurrentHashMap<String, OtpEntry> otpStorage = new ConcurrentHashMap<>();
 
     public void saveOtp(String email, String otp) {
-        LocalDateTime expirationTime = LocalDateTime.now().plusMinutes(2);
+        LocalDateTime expirationTime = LocalDateTime.now().plusMinutes(1);
         otpStorage.put(email, new OtpEntry(otp, expirationTime));
     }
 
     public String getOtp(String email) {
         OtpEntry entry = otpStorage.get(email);
-        if (entry != null && LocalDateTime.now().isBefore(entry.getExpirationTime())) {
-            return entry.getOtp();
+        if (entry != null) {
+            LocalDateTime now = LocalDateTime.now();
+            if (now.isBefore(entry.getExpirationTime())) {
+                return entry.getOtp();
+            }
         }
         otpStorage.remove(email);
         return null;
+    }
+
+    public boolean isOtpExpired(String email) {
+        OtpEntry entry = otpStorage.get(email);
+        return entry == null || LocalDateTime.now().isAfter(entry.getExpirationTime());
     }
 
     public void removeOtp(String email) {
