@@ -2,7 +2,7 @@ import {View, Text, StyleSheet, SafeAreaView, Image, TouchableOpacity} from "rea
 import React, { useEffect, useState } from "react";
 import { Button, ButtonText } from "@/components/ui/button";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { useRouter } from "expo-router";
+import {router, useRouter} from "expo-router";
 import {Ionicons} from "@expo/vector-icons";
 
 const settings = () => {
@@ -25,16 +25,41 @@ const settings = () => {
     }
   }
 
+  const handleProfile = async () => {
+    try {
+      const token = await AsyncStorage.getItem("token"); // Retrieve token from AsyncStorage
 
-  const handleProfilePress = () => {
-    router.push("/(tabs)/setting/profile");
-  }
+      if (!token) {
+        router.push("/(tabs)/auth/login"); // Redirect to login if no token
+        return;
+      }
+
+      const response = await fetch("http://localhost:8888/api/v1/tryclothapp/auth/introspect", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ token }),
+      });
+
+      const data = await response.json();
+
+      if (response.ok && data.result.valid) {
+        router.push("/(tabs)/profile");
+      } else {
+        router.push("/(tabs)/auth/login");
+      }
+    } catch (error) {
+      router.push("/(tabs)/auth/login");
+    }
+  };
+
   return (
       <SafeAreaView style={styles.container}>
         <View style={styles.profileContainer}>
           <Text style={styles.sectionTitle}>About me</Text>
           <View style={styles.menuContainer}>
-            <TouchableOpacity style={styles.menuItem} onPress={handleProfilePress}>
+            <TouchableOpacity style={styles.menuItem} onPress={handleProfile}>
               <Ionicons name="person-outline" size={24} color="black" />
               <Text style={styles.menuText}>My Profile</Text>
             </TouchableOpacity>
@@ -60,7 +85,7 @@ const settings = () => {
             </TouchableOpacity>
             <View style={styles.divider} />
 
-            <TouchableOpacity style={styles.menuItem}>
+            <TouchableOpacity style={styles.menuItem} onPress={() => router.push("/(tabs)/account")}>
               <Ionicons name="person-outline" size={24} color="black" />
               <Text style={styles.menuText}>Account</Text>
             </TouchableOpacity>

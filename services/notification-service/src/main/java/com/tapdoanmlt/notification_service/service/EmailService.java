@@ -53,7 +53,6 @@ public class EmailService {
 
         try {
             ResponseEntity<String> response = restTemplate.postForEntity(url, entity, String.class);
-            System.out.println("Email API Response: " + response.getBody());
         } catch (Exception e) {
             System.err.println("Error sending email: " + e.getMessage());
         }
