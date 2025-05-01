@@ -1,10 +1,17 @@
-import React from "react";
+import React, { useEffect } from "react";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import Welcome from "@/component/Welcome";
 
 const App = () => {
-    return (
-        <Welcome/>
-    );
+    useEffect(() => {
+        const resetAsyncStorage = async () => {
+            await AsyncStorage.clear();
+        };
+
+        resetAsyncStorage();
+    }, []);
+
+    return <Welcome />;
 };
 
 export default App;

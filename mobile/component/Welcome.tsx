@@ -15,8 +15,8 @@ const Welcome = () => {
     <View style={styles.container}>
       <View style={styles.imageContainer}>
         <Image
-          source={{ uri: "https://via.placeholder.com/300" }}
-          style={styles.image}
+            source={require("../assets/images/welcome.jpg")}
+            style={styles.image}
         />
       </View>
       <Text style={styles.title}>Try and Decide!</Text>

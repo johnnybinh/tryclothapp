@@ -12,7 +12,7 @@ import { Ionicons, MaterialIcons } from '@expo/vector-icons';
 import {router, useRouter} from "expo-router";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
-export default function EditProfileScreen() {
+export default function MyProfileScreen() {
     const router = useRouter();
     const [token, setToken] = useState();
     const [userData, setUserData] = useState<{ id: String; username: String; password: String; firstName: string; lastName: String; email: String} | null>(null);
@@ -66,40 +66,11 @@ export default function EditProfileScreen() {
                 >
                     <Ionicons name="chevron-back" size={28} color="#000"/>
                 </TouchableOpacity>
-                <Text style={styles.headerTitle}>Edit profile</Text>
+                <Text style={styles.headerTitle}>My profile</Text>
                 <View style={styles.placeholder}/>
             </View>
 
             <ScrollView style={styles.scrollView}>
-                {/* Profile Media Options */}
-                <View style={styles.mediaOptions}>
-                    <View style={styles.mediaOption}>
-                        <View style={styles.mediaContainer}>
-                            <Image
-                                source={{uri: 'https://images.unsplash.com/photo-1568702846914-96b305d2aaeb'}}
-                                style={styles.mediaImage}
-                            />
-                            <View style={styles.iconOverlay}>
-                                <Ionicons name="camera-outline" size={24} color="#fff"/>
-                            </View>
-                        </View>
-                        <Text style={styles.mediaText}>Change photo</Text>
-                    </View>
-
-                    <View style={styles.mediaOption}>
-                        <View style={styles.mediaContainer}>
-                            <Image
-                                source={{uri: 'https://images.unsplash.com/photo-1477959858617-67f85cf4f1df'}}
-                                style={styles.mediaImage}
-                            />
-                            <View style={styles.iconOverlay}>
-                                <Ionicons name="videocam-outline" size={24} color="#fff"/>
-                            </View>
-                        </View>
-                        <Text style={styles.mediaText}>Change video</Text>
-                    </View>
-                </View>
-
                 {/* About You Section */}
                 <View style={styles.section}>
                     <Text style={styles.sectionTitle}>About you</Text>
@@ -108,7 +79,6 @@ export default function EditProfileScreen() {
                         <Text style={styles.fieldLabel}>Name</Text>
                         <View style={styles.fieldValue}>
                             <Text style={styles.fieldText}>{userData?.firstName}</Text>
-                            <Ionicons name="chevron-forward" size={20} color="#999" />
                         </View>
                     </TouchableOpacity>
 
@@ -116,16 +86,14 @@ export default function EditProfileScreen() {
                         <Text style={styles.fieldLabel}>Username</Text>
                         <View style={styles.fieldValue}>
                             <Text style={styles.fieldText}>{userData?.username}</Text>
-                            <Ionicons name="chevron-forward" size={20} color="#999"/>
                         </View>
                     </TouchableOpacity>
 
                     <View style={styles.field}>
-                        <Text style={styles.fieldLabel}></Text>
+                        <Text style={styles.fieldLabel}>Email</Text>
                         <View style={styles.fieldValue}>
                             <Text style={styles.urlText}>{userData?.email}</Text>
                             <TouchableOpacity>
-                                <MaterialIcons name="content-copy" size={20} color="#999"/>
                             </TouchableOpacity>
                         </View>
                     </View>
@@ -134,15 +102,6 @@ export default function EditProfileScreen() {
                         <Text style={styles.fieldLabel}>Bio</Text>
                         <View style={styles.fieldValue}>
                             <Text style={styles.fieldText}>Likes animals and design</Text>
-                            <Ionicons name="chevron-forward" size={20} color="#999"/>
-                        </View>
-                    </TouchableOpacity>
-
-                    <TouchableOpacity style={styles.field}>
-                        <Text style={styles.fieldLabel}>Email</Text>
-                        <View style={styles.fieldValue}>
-                            <Text style={styles.placeholderText}>Add your email</Text>
-                            <Ionicons name="chevron-forward" size={20} color="#999"/>
                         </View>
                     </TouchableOpacity>
 
@@ -150,7 +109,6 @@ export default function EditProfileScreen() {
                         <Text style={styles.fieldLabel}>Nonprofit</Text>
                         <View style={styles.fieldValue}>
                             <Text style={styles.placeholderText}>Add nonprofit to your profile</Text>
-                            <Ionicons name="chevron-forward" size={20} color="#999"/>
                         </View>
                     </TouchableOpacity>
                 </View>

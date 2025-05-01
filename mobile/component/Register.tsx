@@ -3,7 +3,7 @@ import { View, Text, TextInput, TouchableOpacity, StyleSheet, SafeAreaView } fro
 import { setToken } from "@/service/localStorageService";
 import { router } from "expo-router";
 import Toast from "react-native-toast-message";
-import { FontAwesome } from "@expo/vector-icons";
+import {FontAwesome, Ionicons} from "@expo/vector-icons";
 import { Dimensions } from "react-native";
 
 const { width: screenWidth } = Dimensions.get("window");
@@ -105,12 +105,14 @@ const RegisterScreen = () => {
         }
     };
 
-    const handleSignIn = () => {
-        router.back();
-    }
-
     return (
         <SafeAreaView style={styles.container}>
+            <TouchableOpacity
+                onPress={() => router.back()}
+                style={styles.backButtonContainer}
+            >
+                <Ionicons name="arrow-back" size={24} color="black" />
+            </TouchableOpacity>
             <View style={styles.formContainer}>
                 <Text style={styles.title}>Welcome <Text style={styles.wave}>👋</Text></Text>
                 <Text style={styles.subtitle}>Enter your Credentials below</Text>
@@ -188,7 +190,7 @@ const RegisterScreen = () => {
                 </TouchableOpacity>
 
                 <Text style={styles.footerText}>
-                    Already have an account? <Text style={styles.signInText} onPress={handleSignIn}>Sign In</Text>
+                    Already have an account? <Text style={styles.signInText} onPress={() => router.back()}>Sign In</Text>
                 </Text>
             </View>
         </SafeAreaView>
@@ -292,6 +294,13 @@ const styles = StyleSheet.create({
         height: 24,
         width: 24,
         justifyContent: "center",
+        alignItems: "center",
+    },
+    backButtonContainer: {
+        position: "absolute",
+        top: 60,
+        left: 16,
+        flexDirection: "row",
         alignItems: "center",
     },
 });

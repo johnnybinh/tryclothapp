@@ -19,7 +19,6 @@ const LoginScreen = () => {
   const handleSubmit = async () => {
     try {
       const response = await fetch(
-          //If use real device please replace localhost with your local IP address
         "http://localhost:8888/api/v1/tryclothapp/auth/token",
         {
           method: "POST",
@@ -62,10 +61,7 @@ const LoginScreen = () => {
       });
     }
   };
-
-  const handleSignUp = () => {
-    router.push("/(tabs)/auth/register");
-  }
+  
 
   return (
     <View style={styles.container}>
@@ -110,7 +106,7 @@ const LoginScreen = () => {
       </TouchableOpacity>
       <Text style={styles.footerText}>
         Don't have an account?
-          <Text style={styles.signUp} onPress={handleSignUp}>Sign Up</Text>
+          <Text style={styles.signUp} onPress={() => {router.push("/(tabs)/auth/register");}}>Sign Up</Text>
 
       </Text>
       <Toast />
