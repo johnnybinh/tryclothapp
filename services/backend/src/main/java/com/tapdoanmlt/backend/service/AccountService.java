@@ -43,6 +43,9 @@ public class AccountService {
 
     public AccountResponse createAccount(AccountCreationRequest request){
         if (accountRepository.existsByUsername(request.getUsername())) throw new AppException(ErrorCode.ACCOUNT_EXISTED);
+        if (accountRepository.findByEmail(request.getEmail()).isPresent()) {
+            throw new AppException(ErrorCode.ACCOUNT_EXISTED);
+        }
 
         Account account = accountMapper.toAccount(request);
         account.setPassword(passwordEncoder.encode(request.getPassword()));
@@ -69,6 +72,18 @@ public class AccountService {
                 .orElseThrow(() -> new AppException(ErrorCode.ACCOUNT_NOT_EXISTED));
 
         return accountMapper.toAccountResponse(account);
+    }
+
+    public void resetPassword(String email, String newPassword) {
+        if (newPassword == null || newPassword.isBlank()) {
+            throw new IllegalArgumentException("rawPassword cannot be null or blank");
+        }
+
+        Account account = accountRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("Account not found"));
+
+        account.setPassword(passwordEncoder.encode(newPassword));
+        accountRepository.save(account);
     }
 
     public AccountResponse updateAccount(String accountId, AccountUpdateRequest request) {

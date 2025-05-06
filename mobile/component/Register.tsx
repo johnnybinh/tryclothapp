@@ -3,8 +3,15 @@ import { View, Text, TextInput, TouchableOpacity, StyleSheet, SafeAreaView } fro
 import { setToken } from "@/service/localStorageService";
 import { router } from "expo-router";
 import Toast from "react-native-toast-message";
+import {FontAwesome, Ionicons} from "@expo/vector-icons";
+import { Dimensions } from "react-native";
 
-const App = () => {
+const { width: screenWidth } = Dimensions.get("window");
+
+
+
+const RegisterScreen = () => {
+    const [isPasswordVisible, setIsPasswordVisible] = useState(false);
     const [firstName, setFirstName] = useState("");
     const [lastName, setLastName] = useState("");
     const [username, setUsername] = useState("");
@@ -16,6 +23,25 @@ const App = () => {
         email: "",
     });
 
+
+    const validatePassword = (password: string): string[] => {
+        const errors: string[] = [];
+
+        if (!/(?=.*[a-z])/.test(password)) {
+            errors.push("Password must include at least one lowercase letter.");
+        }
+        if (!/(?=.*[A-Z])/.test(password)) {
+            errors.push("Password must include at least one uppercase letter.");
+        }
+        if (!/(?=.*\d)/.test(password)) {
+            errors.push("Password must include at least one digit.");
+        }
+        if (password.length < 8) {
+            errors.push("Password must be at least 8 characters long.");
+        }
+
+        return errors;
+    };
     const handleSubmit = async () => {
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         const errors = { username: "", password: "", email: "" };
@@ -24,12 +50,13 @@ const App = () => {
             errors.email = "Invalid email format";
         }
 
-        if (password.length < 8) {
-            errors.password = "Password must be at least 8 characters";
-        }
-
         if (username.length < 3) {
             errors.username = "Username must be at least 3 characters";
+        }
+
+        const passwordErrors = validatePassword(password);
+        if (passwordErrors.length > 0) {
+            errors.password = passwordErrors.join("\n");
         }
 
         setErrorMessages(errors);
@@ -78,12 +105,14 @@ const App = () => {
         }
     };
 
-    const handleSignIn = () => {
-        router.back();
-    }
-
     return (
         <SafeAreaView style={styles.container}>
+            <TouchableOpacity
+                onPress={() => router.back()}
+                style={styles.backButtonContainer}
+            >
+                <Ionicons name="arrow-back" size={24} color="black" />
+            </TouchableOpacity>
             <View style={styles.formContainer}>
                 <Text style={styles.title}>Welcome <Text style={styles.wave}>👋</Text></Text>
                 <Text style={styles.subtitle}>Enter your Credentials below</Text>
@@ -113,14 +142,39 @@ const App = () => {
                 />
                 {errorMessages.username ? <Text style={styles.errorText}>{errorMessages.username}</Text> : null}
 
-                <TextInput
-                    style={styles.input}
-                    placeholder="Password"
-                    secureTextEntry
-                    value={password}
-                    onChangeText={setPassword}
-                />
-                {errorMessages.password ? <Text style={styles.errorText}>{errorMessages.password}</Text> : null}
+                <View style={styles.inputContainer}>
+                    <TextInput
+                        style={styles.input}
+                        placeholder="Password"
+                        secureTextEntry={!isPasswordVisible}
+                        value={password}
+                        onChangeText={setPassword}
+                    />
+                    <TouchableOpacity
+                        style={styles.eyeIcon}
+                        onPress={() => setIsPasswordVisible(!isPasswordVisible)}
+                    >
+                        <FontAwesome
+                            name={isPasswordVisible ? "eye" : "eye-slash"}
+                            size={20}
+                            color="#6b7280"
+                        />
+                    </TouchableOpacity>
+                </View>
+                {errorMessages.password ? (
+                    <View>
+                        {errorMessages.password.split("\n").map((error, index) => (
+                            <Text key={index} style={styles.errorText}>
+                                • {error}
+                            </Text>
+                        ))}
+                    </View>
+                ) : (
+                    <View style={styles.hintContainer}>
+                        <Text style={styles.hintText}>• At least 8 characters long</Text>
+                        <Text style={styles.hintText}>• At least one uppercase letter</Text>
+                        <Text style={styles.hintText}>• At least one digit</Text></View>
+                )}
 
                 <TextInput
                     style={styles.input}
@@ -136,7 +190,7 @@ const App = () => {
                 </TouchableOpacity>
 
                 <Text style={styles.footerText}>
-                    Already have an account? <Text style={styles.signInText} onPress={handleSignIn}>Sign In</Text>
+                    Already have an account? <Text style={styles.signInText} onPress={() => router.back()}>Sign In</Text>
                 </Text>
             </View>
         </SafeAreaView>
@@ -180,15 +234,6 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         justifyContent: 'space-between',
     },
-    input: {
-        height: 40,
-        borderColor: '#e5e7eb',
-        borderWidth: 1,
-        borderRadius: 5,
-        paddingHorizontal: 10,
-        marginBottom: 10,
-        backgroundColor: '#f9fafb',
-    },
     halfInput: {
         flex: 1,
         marginRight: 5,
@@ -218,6 +263,46 @@ const styles = StyleSheet.create({
         fontSize: 12,
         marginBottom: 10,
     },
+    hintContainer: {
+        marginBottom: 10,
+    },
+    hintText: {
+        color: '#6b7280',
+        fontSize: 12,
+        marginBottom: 5,
+    },
+    inputContainer: {
+        position: "relative",
+        width: "100%",
+        marginBottom: 16,
+    },
+    input: {
+        height: 40,
+        borderColor: "#e5e7eb",
+        borderWidth: 1,
+        borderRadius: 5,
+        paddingHorizontal: 10,
+        paddingRight: 40,
+        backgroundColor: "#f9fafb",
+        marginBottom: 16,
+    },
+    eyeIcon: {
+        position: "absolute",
+        right: 10,
+        top: "50%",
+        transform: [{ translateY: -12 }],
+        height: 24,
+        width: 24,
+        justifyContent: "center",
+        alignItems: "center",
+    },
+    backButtonContainer: {
+        position: "absolute",
+        top: 60,
+        left: 16,
+        flexDirection: "row",
+        alignItems: "center",
+    },
 });
 
-export default App;
+export default RegisterScreen;

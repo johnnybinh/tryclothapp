@@ -1,4 +1,4 @@
-package com.tapdoanmlt.backend.validator;
+package com.tapdoanmlt.backend.validator.email;
 
 import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
