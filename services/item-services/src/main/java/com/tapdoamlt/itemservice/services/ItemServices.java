@@ -43,10 +43,29 @@ public class ItemServices {
           System.out.println("error" + e);
         }
         ItemResponse itemRes = ItemResponse.builder().itemName(item.getItemName())
-            .description(item.getItemDescription()).tempUrl(urlList).build();
+            .description(item.getItemDescription()).itemId(item.getItemId()).tempUrl(urlList).build();
         res.add(itemRes);
       }
     }
+    return res;
+  }
+
+  public ItemResponse getItemWithId(Integer id) {
+    Item item = itemRepository.getReferenceById(id);
+    List<String> objectId = item.getImageUrl();
+    List<String> imageUrl = new ArrayList<>();
+    for (String img : objectId) {
+      try {
+        String url = minioClient.getPresignedObjectUrl(
+            GetPresignedObjectUrlArgs.builder().method(io.minio.http.Method.GET).bucket("testing-item").object(img)
+                .expiry(7, TimeUnit.DAYS).build());
+        imageUrl.add(url);
+      } catch (Exception e) {
+        System.out.println("fuck! you fucking fuck up again dumbass");
+      }
+    }
+    ItemResponse res = ItemResponse.builder().itemName(item.getItemName()).description(item.getItemDescription())
+        .tempUrl(imageUrl).itemId(item.getItemId()).build();
     return res;
   }
 
