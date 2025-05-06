@@ -8,6 +8,7 @@ import lombok.Data;
 @Data
 @Builder
 public class ItemResponse {
+  public Integer itemId;
   public String itemName;
   public String description;
   public List<String> tempUrl;
