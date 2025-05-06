@@ -1,18 +1,32 @@
 package com.tapdoamlt.itemservice.config;
 
+import java.io.File;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.UUID;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 import com.tapdoamlt.itemservice.Repository.CategoryRepository;
+import com.tapdoamlt.itemservice.Repository.ItemRepository;
 import com.tapdoamlt.itemservice.entity.Categories;
+import com.tapdoamlt.itemservice.entity.Item;
 
+import io.minio.MinioClient;
 import lombok.RequiredArgsConstructor;
 
 @Configuration
 @RequiredArgsConstructor
 public class DatabaseConfig {
   private final CategoryRepository categoryRepository;
+  private final ItemRepository itemRepository;
+  private static final Logger log = LoggerFactory.getLogger(DatabaseConfig.class);
+  private final MinioClient minioClient;
 
   @Bean
   public CommandLineRunner init() {
@@ -39,6 +53,30 @@ public class DatabaseConfig {
       };
       for (Categories cat : catList) {
         categoryRepository.save(cat);
+      }
+
+      File res = new File("./kaggle/working/res");
+      File[] items = res.listFiles();
+
+      if (items != null) {
+        for (File item : items) {
+          // item properties
+          String[] nameArr = item.getName().replace(".jpg", "").split("_");
+          Long price = Long.parseLong("100000");
+          String objectId = UUID.randomUUID().toString();
+          // image
+          List<String> itemImageId = new ArrayList<>();
+          String ItemNames = nameArr[1] + " " + nameArr[0];
+          Categories cat = categoryRepository.findByCategoryNameContains(nameArr[2]);
+          minioClient.uploadObject(io.minio.UploadObjectArgs.builder().bucket("testing-item").object(objectId)
+              .filename(item.getAbsolutePath()).build());
+          itemImageId.add(objectId);
+          Item newItem = Item.builder().itemName(ItemNames).category(cat).price(price).imageUrl(itemImageId).build();
+          itemRepository.save(newItem);
+          System.out.println(nameArr[2]);
+        }
+      } else {
+        log.trace("nuh uh");
       }
     };
   }
