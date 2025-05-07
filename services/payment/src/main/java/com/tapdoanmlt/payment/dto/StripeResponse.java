@@ -31,6 +31,6 @@ import lombok.NoArgsConstructor;
 public class StripeResponse {
     private String status;
     private String message;
-    private String sessionID;
+    private String sessionId;
     private String sessionUrl;
 }
