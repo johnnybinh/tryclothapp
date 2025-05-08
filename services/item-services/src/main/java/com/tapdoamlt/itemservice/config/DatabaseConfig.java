@@ -4,6 +4,7 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.ThreadLocalRandom;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -63,7 +64,7 @@ public class DatabaseConfig {
               if (items != null) {
                   for (File item : items) {
                       String[] nameArr = item.getName().replace(".jpg", "").split("_");
-                      Long price = Long.parseLong("100000");
+                      Long price = ThreadLocalRandom.current().nextLong(100000, 300001);
                       String objectId = UUID.randomUUID().toString();
                       List<String> itemImageId = new ArrayList<>();
                       String ItemNames = nameArr[1] + " " + nameArr[0];
@@ -74,11 +75,15 @@ public class DatabaseConfig {
                           .filename(item.getAbsolutePath())
                           .build());
                       itemImageId.add(objectId);
+
+                      int randomQuantity = ThreadLocalRandom.current().nextInt(1, 101);
+
                       Item newItem = Item.builder()
                           .itemName(ItemNames)
                           .category(cat)
                           .price(price)
                           .imageUrl(itemImageId)
+                              .quantity(randomQuantity)
                           .build();
                       itemRepository.save(newItem);
                   }

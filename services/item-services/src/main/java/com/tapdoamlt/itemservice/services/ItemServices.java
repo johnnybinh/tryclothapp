@@ -45,7 +45,12 @@ public class ItemServices {
           System.out.println("error" + e);
         }
         ItemResponse itemRes = ItemResponse.builder().itemName(item.getItemName())
-            .description(item.getItemDescription()).itemId(item.getItemId()).tempUrl(urlList).build();
+            .description(item
+                    .getItemDescription())
+                .itemId(item.getItemId())
+                .tempUrl(urlList)
+                .quantity(item.getQuantity())
+                .build();
         res.add(itemRes);
       }
     }
@@ -66,8 +71,13 @@ public class ItemServices {
         System.out.println("error" + e);
       }
     }
-    ItemResponse res = ItemResponse.builder().itemName(item.getItemName()).description(item.getItemDescription())
-        .tempUrl(imageUrl).itemId(item.getItemId()).build();
+    ItemResponse res = ItemResponse.builder()
+            .itemName(item.getItemName())
+            .description(item.getItemDescription())
+        .tempUrl(imageUrl)
+            .itemId(item.getItemId())
+            .quantity(item.getQuantity())
+            .build();
     return res;
   }
 
@@ -92,7 +102,6 @@ public class ItemServices {
     itemRepository.save(newItem);
   }
 
-  @Transactional
   public ItemUpdateResponse updateItem(Integer itemId, ItemUpdateRequest request) {
     Item item = itemRepository.findById(itemId)
             .orElseThrow(() -> new RuntimeException("Item not found"));
@@ -102,6 +111,10 @@ public class ItemServices {
     item.setQuantity(request.getQuantity());
 
     itemRepository.saveAndFlush(item);
+
+    System.out.println("Request quantity: " + request.getQuantity());
+    System.out.println("Item before update: " + item.getQuantity());
+
 
     return ItemUpdateResponse.builder()
             .itemName(item.getItemName())

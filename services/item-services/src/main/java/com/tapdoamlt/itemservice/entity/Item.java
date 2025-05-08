@@ -36,6 +36,7 @@ public class Item {
   @Column(name = "price")
   Long price;
 
+  @Column(name = "quantity")
   int quantity;
 
   @JsonIgnore
