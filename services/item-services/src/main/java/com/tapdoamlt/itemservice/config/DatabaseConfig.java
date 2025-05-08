@@ -2,7 +2,6 @@ package com.tapdoamlt.itemservice.config;
 
 import java.io.File;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
 
@@ -30,54 +29,65 @@ public class DatabaseConfig {
 
   @Bean
   public CommandLineRunner init() {
-    return args -> {
-      Categories[] catList = {
-          Categories.builder().categoryName("Shirt").build(),
-          Categories.builder().categoryName("Pants").build(),
-          Categories.builder().categoryName("Trousers").build(),
-          Categories.builder().categoryName("Jackets").build(),
-          Categories.builder().categoryName("Coats").build(),
-          Categories.builder().categoryName("Hoodies").build(),
-          Categories.builder().categoryName("Sneakers").build(),
-          Categories.builder().categoryName("Boots").build(),
-          Categories.builder().categoryName("Sandals").build(),
-          Categories.builder().categoryName("Hats").build(),
-          Categories.builder().categoryName("Scarves").build(),
-          Categories.builder().categoryName("Gloves").build(),
-          Categories.builder().categoryName("Gym Shorts").build(),
-          Categories.builder().categoryName("Leggings").build(),
-          Categories.builder().categoryName("Sports Bras").build(),
-          Categories.builder().categoryName("Suits").build(),
-          Categories.builder().categoryName("Blazers").build(),
-          Categories.builder().categoryName("Ties").build(),
+      return args -> {
+          if (categoryRepository.count() == 0) { // Kiểm tra nếu bảng Categories rỗng
+              Categories[] catList = {
+                  Categories.builder().categoryName("Shirt").build(),
+                  Categories.builder().categoryName("Pants").build(),
+                  Categories.builder().categoryName("Trousers").build(),
+                  Categories.builder().categoryName("Jackets").build(),
+                  Categories.builder().categoryName("Coats").build(),
+                  Categories.builder().categoryName("Hoodies").build(),
+                  Categories.builder().categoryName("Sneakers").build(),
+                  Categories.builder().categoryName("Boots").build(),
+                  Categories.builder().categoryName("Sandals").build(),
+                  Categories.builder().categoryName("Hats").build(),
+                  Categories.builder().categoryName("Scarves").build(),
+                  Categories.builder().categoryName("Gloves").build(),
+                  Categories.builder().categoryName("Gym Shorts").build(),
+                  Categories.builder().categoryName("Leggings").build(),
+                  Categories.builder().categoryName("Sports Bras").build(),
+                  Categories.builder().categoryName("Suits").build(),
+                  Categories.builder().categoryName("Blazers").build(),
+                  Categories.builder().categoryName("Ties").build(),
+              };
+              for (Categories cat : catList) {
+                  categoryRepository.save(cat);
+              }
+          }
+
+          if (itemRepository.count() == 0) { // Kiểm tra nếu bảng Item rỗng
+              File res = new File("./kaggle/working/res");
+              File[] items = res.listFiles();
+
+              if (items != null) {
+                  for (File item : items) {
+                      String[] nameArr = item.getName().replace(".jpg", "").split("_");
+                      Long price = Long.parseLong("100000");
+                      String objectId = UUID.randomUUID().toString();
+                      List<String> itemImageId = new ArrayList<>();
+                      String ItemNames = nameArr[1] + " " + nameArr[0];
+                      Categories cat = categoryRepository.findByCategoryNameContains(nameArr[2]);
+                      minioClient.uploadObject(io.minio.UploadObjectArgs.builder()
+                          .bucket("testing-item")
+                          .object(objectId)
+                          .filename(item.getAbsolutePath())
+                          .build());
+                      itemImageId.add(objectId);
+                      Item newItem = Item.builder()
+                          .itemName(ItemNames)
+                          .category(cat)
+                          .price(price)
+                          .imageUrl(itemImageId)
+                          .build();
+                      itemRepository.save(newItem);
+                  }
+              } else {
+                  log.trace("No items found in the folder.");
+              }
+          } else {
+              log.info("Items already exist in the database. Skipping initialization.");
+          }
       };
-      for (Categories cat : catList) {
-        categoryRepository.save(cat);
-      }
-
-      File res = new File("./kaggle/working/res");
-      File[] items = res.listFiles();
-
-      if (items != null) {
-        for (File item : items) {
-          // item properties
-          String[] nameArr = item.getName().replace(".jpg", "").split("_");
-          Long price = Long.parseLong("100000");
-          String objectId = UUID.randomUUID().toString();
-          // image
-          List<String> itemImageId = new ArrayList<>();
-          String ItemNames = nameArr[1] + " " + nameArr[0];
-          Categories cat = categoryRepository.findByCategoryNameContains(nameArr[2]);
-          minioClient.uploadObject(io.minio.UploadObjectArgs.builder().bucket("testing-item").object(objectId)
-              .filename(item.getAbsolutePath()).build());
-          itemImageId.add(objectId);
-          Item newItem = Item.builder().itemName(ItemNames).category(cat).price(price).imageUrl(itemImageId).build();
-          itemRepository.save(newItem);
-          System.out.println(nameArr[2]);
-        }
-      } else {
-        log.trace("nuh uh");
-      }
-    };
   }
 }

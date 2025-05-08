@@ -1,12 +1,14 @@
 package com.tapdoamlt.itemservice.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.*;
+
 import java.util.List;
 import java.util.Date;
+
+import lombok.experimental.FieldDefaults;
 import org.hibernate.annotations.CreationTimestamp;
 
 @Data
@@ -15,30 +17,34 @@ import org.hibernate.annotations.CreationTimestamp;
 @AllArgsConstructor
 @NoArgsConstructor
 @Table(name = "item")
+@FieldDefaults(level = AccessLevel.PRIVATE)
 public class Item {
   @Id
   @GeneratedValue(strategy = GenerationType.IDENTITY)
-  private int itemId;
+  int itemId;
 
   @Column(name = "name")
-  private String itemName;
+  String itemName;
 
   @Column(name = "description")
-  private String itemDescription;
+  String itemDescription;
 
   @ElementCollection
   @Column(name = "image")
-  private List<String> imageUrl;
+  List<String> imageUrl;
 
   @Column(name = "price")
-  private Long price;
+  Long price;
 
+  int quantity;
+
+  @JsonIgnore
   @ManyToOne
   @JoinColumn(name = "category_id") // Foreign key column in the 'item' table
-  private Categories category;
+  Categories category;
 
   @Column(nullable = false, updatable = false)
   @CreationTimestamp
-  private Date created_at;
+  Date created_at;
 
 }

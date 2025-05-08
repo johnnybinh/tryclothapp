@@ -24,7 +24,7 @@ public class CategoryController {
 
   @GetMapping("/get")
   public ResponseEntity<List<Categories>> getAllCategories() {
-    return ResponseEntity.ok(categoryServices.getAllCategories());
+    return ResponseEntity.ok(categoryServices.getCategoriesWithMatchingItems());
   }
 
   @PostMapping("/create-categories")

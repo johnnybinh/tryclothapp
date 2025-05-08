@@ -1,4 +1,4 @@
-package com.tapdoamlt.itemservice.dtos.Item;
+package com.tapdoamlt.itemservice.dtos.Item.request;
 
 import org.springframework.web.multipart.MultipartFile;
 
@@ -10,4 +10,5 @@ public class ItemRequest {
   public MultipartFile[] files;
   public String categories;
   public Long price;
+  public int quantity;
 }
