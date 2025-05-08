@@ -68,4 +68,38 @@ public class EmailService {
                 "</body>" +
                 "</html>";
     }
+
+    public void sendEmailToUser(String toEmail, String htmlContent) {
+        RestTemplate restTemplate = new RestTemplate();
+
+        String url = "https://api.brevo.com/v3/smtp/email";
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_JSON);
+        headers.set("api-key", apiKey);
+
+        Map<String, Object> body = new HashMap<>();
+        Map<String, String> sender = new HashMap<>();
+        sender.put("name", "Tap Doan MLT");
+        sender.put("email", "lehuynhthien05@gmail.com");
+
+        Map<String, String> to = new HashMap<>();
+        to.put("email", toEmail);
+
+        body.put("sender", sender);
+        body.put("to", new Map[]{to});
+        body.put("subject", "Reminder Stock");
+        body.put("htmlContent", htmlContent);
+
+        HttpEntity<Map<String, Object>> entity = new HttpEntity<>(body, headers);
+
+        try {
+            ResponseEntity<String> response = restTemplate.postForEntity(url, entity, String.class);
+            if (response.getStatusCode().is2xxSuccessful()) {
+                System.out.println("Email sent successfully to: " + toEmail);
+            }
+        } catch (Exception e) {
+            System.err.println("Error sending email: " + e.getMessage());
+        }
+    }
 }

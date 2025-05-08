@@ -10,11 +10,13 @@ import com.tapdoanmlt.notification_service.service.OtpStorageService;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.security.SecureRandom;
+import java.util.Map;
 
 @RestController
 @RequiredArgsConstructor
@@ -64,6 +66,20 @@ public class EmailController {
                 .result(false)
                 .message("Invalid or expired OTP")
                 .code(ErrorCode.INVALID_KEY.getCode())
+                .build();
+    }
+
+
+    @PostMapping("/send/email/{accountId}")
+    public ApiResponse<EmailResponse> sendEmailById(@RequestBody SendEmailRequest request) {
+        String toEmail = request.getTo().getEmail();
+        String message = request.getHtmlContent();
+
+        emailService.sendEmailToUser(toEmail, message);
+
+        return ApiResponse.<EmailResponse>builder()
+                .result(null)
+                .message("Email sent successfully to " + toEmail)
                 .build();
     }
 }
