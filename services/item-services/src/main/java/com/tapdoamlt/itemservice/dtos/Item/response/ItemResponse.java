@@ -1,4 +1,4 @@
-package com.tapdoamlt.itemservice.dtos.Item;
+package com.tapdoamlt.itemservice.dtos.Item.response;
 
 import java.util.*;
 
@@ -12,4 +12,5 @@ public class ItemResponse {
   public String itemName;
   public String description;
   public List<String> tempUrl;
+  public int quantity;
 }
