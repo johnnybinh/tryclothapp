@@ -1,5 +1,7 @@
 package com.tapdoanmlt.payment.controller;
 
+import java.util.List;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -13,21 +15,21 @@ import com.tapdoanmlt.payment.service.StripeService;
 
 
 @RestController
-@RequestMapping("/product/v1")
+@RequestMapping("/api/v1/payment")
 public class ProductCheckoutController {
+    private final StripeService stripeService;
 
-
-    private StripeService stripeService;
-
-    public ProductCheckoutController(StripeService stripeService) {
+    public ProductCheckoutController(StripeService stripeService){
         this.stripeService = stripeService;
     }
 
     @PostMapping("/checkout")
-    public ResponseEntity<StripeResponse> checkoutProducts(@RequestBody ProductRequest productRequest) {
-        StripeResponse stripeResponse = stripeService.checkoutProduct(productRequest);
-        return ResponseEntity
-                .status(HttpStatus.OK)
-                .body(stripeResponse);
+    public ResponseEntity<StripeResponse> checkoutMultipleProducts (@RequestBody List<ProductRequest> productRequests) {
+        StripeResponse response = stripeService.checkoutMultipleProducts(productRequests);
+        if (response.getStatus().equals("SUCCESS")) {
+            return ResponseEntity.ok(response);
+        } else {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
+        }
     }
 }
