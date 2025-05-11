@@ -55,6 +55,10 @@
         <module name="payment" />
       </profile>
     </annotationProcessing>
+    <bytecodeTargetLevel>
+      <module name="itemservice" target="17" />
+      <module name="payment" target="21" />
+    </bytecodeTargetLevel>
   </component>
   <component name="JavacSettings">
     <option name="ADDITIONAL_OPTIONS_OVERRIDE">
