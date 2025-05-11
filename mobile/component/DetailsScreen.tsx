@@ -111,7 +111,7 @@ const DetailsScreen = () => {
 
                     if (data.quantity > 0 && data.quantity !== itemDetails?.quantity) {
                         setItemDetails(data);
-                        sendNotification(data);
+                        await sendNotification(data);
                     } else {
                         setItemDetails(data);
                     }
@@ -137,7 +137,7 @@ const DetailsScreen = () => {
         // console.log("email", email);
         // console.log("selectedClothReminder", selectedClothReminder);
         try {
-            if (accountId && selectedClothReminder) {
+            if (accountId) {
                 const emailData = {
                     to: {
                         email: email,

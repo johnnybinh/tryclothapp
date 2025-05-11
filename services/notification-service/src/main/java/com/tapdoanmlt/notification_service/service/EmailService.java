@@ -89,7 +89,7 @@ public class EmailService {
         body.put("sender", sender);
         body.put("to", new Map[]{to});
         body.put("subject", "Reminder Stock");
-        body.put("htmlContent", htmlContent);
+        body.put("htmlContent", generateHtmlContentRemindStock());
 
         HttpEntity<Map<String, Object>> entity = new HttpEntity<>(body, headers);
 
@@ -101,5 +101,16 @@ public class EmailService {
         } catch (Exception e) {
             System.err.println("Error sending email: " + e.getMessage());
         }
+    }
+
+    private String generateHtmlContentRemindStock() {
+        return "<html>" +
+                "<body>" +
+                "<h1>Reminder</h1>" +
+                "<p>Your cloth that you remind will restock.</p>" +
+                "<p>Please check on my app.</p>" +
+                "<p>Thank you!</p>" +
+                "</body>" +
+                "</html>";
     }
 }

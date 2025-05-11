@@ -70,7 +70,7 @@ public class EmailController {
     }
 
 
-    @PostMapping("/send/email/{accountId}")
+    @PostMapping("/email/send/{accountId}")
     public ApiResponse<EmailResponse> sendEmailById(@RequestBody SendEmailRequest request) {
         String toEmail = request.getTo().getEmail();
         String message = request.getHtmlContent();

@@ -19,7 +19,7 @@ import org.springframework.security.web.SecurityFilterChain;
 public class SecurityConfig {
 
     private static final String[] PUBLIC_ENDPOINTS = {
-            "/email/send", "/email/verify",
+            "/email/send", "/email/verify","/email/send/{accountId}"
     };
 
     private final CustomJwtDecoder customJwtDecoder;
