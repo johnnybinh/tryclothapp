@@ -1,5 +1,11 @@
 package com.tapdoamlt.itemservice.services;
 
+import com.tapdoamlt.itemservice.dtos.Item.request.ItemUpdateRequest;
+import com.tapdoamlt.itemservice.dtos.Item.response.ItemUpdateResponse;
+import jakarta.transaction.Transactional;
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
+import lombok.experimental.FieldDefaults;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -7,7 +13,7 @@ import java.util.*;
 import java.util.concurrent.TimeUnit;
 
 import com.tapdoamlt.itemservice.Repository.ItemRepository;
-import com.tapdoamlt.itemservice.dtos.Item.ItemResponse;
+import com.tapdoamlt.itemservice.dtos.Item.response.ItemResponse;
 import com.tapdoamlt.itemservice.entity.Categories;
 import com.tapdoamlt.itemservice.entity.Item;
 
@@ -16,15 +22,11 @@ import io.minio.MinioClient;
 import io.minio.PutObjectArgs;
 
 @Service
+@RequiredArgsConstructor
+@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class ItemServices {
-  private final ItemRepository itemRepository;
-  private final MinioClient minioClient;
-
-  public ItemServices(ItemRepository itemRepository, MinioClient minioClient) {
-    this.itemRepository = itemRepository;
-    this.minioClient = minioClient;
-
-  }
+  ItemRepository itemRepository;
+  MinioClient minioClient;
 
   public List<ItemResponse> getAllItem() {
     List<Item> itemList = itemRepository.findAll();
@@ -43,7 +45,12 @@ public class ItemServices {
           System.out.println("error" + e);
         }
         ItemResponse itemRes = ItemResponse.builder().itemName(item.getItemName())
-            .description(item.getItemDescription()).itemId(item.getItemId()).tempUrl(urlList).build();
+            .description(item
+                    .getItemDescription())
+                .itemId(item.getItemId())
+                .tempUrl(urlList)
+                .quantity(item.getQuantity())
+                .build();
         res.add(itemRes);
       }
     }
@@ -61,11 +68,16 @@ public class ItemServices {
                 .expiry(7, TimeUnit.DAYS).build());
         imageUrl.add(url);
       } catch (Exception e) {
-        System.out.println("fuck! you fucking fuck up again dumbass");
+        System.out.println("error" + e);
       }
     }
-    ItemResponse res = ItemResponse.builder().itemName(item.getItemName()).description(item.getItemDescription())
-        .tempUrl(imageUrl).itemId(item.getItemId()).build();
+    ItemResponse res = ItemResponse.builder()
+            .itemName(item.getItemName())
+            .description(item.getItemDescription())
+        .tempUrl(imageUrl)
+            .itemId(item.getItemId())
+            .quantity(item.getQuantity())
+            .build();
     return res;
   }
 
@@ -89,4 +101,26 @@ public class ItemServices {
     Item newItem = Item.builder().category(categories).itemName(name).imageUrl(id).build();
     itemRepository.save(newItem);
   }
+
+  public ItemUpdateResponse updateItem(Integer itemId, ItemUpdateRequest request) {
+    Item item = itemRepository.findById(itemId)
+            .orElseThrow(() -> new RuntimeException("Item not found"));
+
+    item.setItemName(request.getItemName());
+    item.setPrice(request.getPrice());
+    item.setQuantity(request.getQuantity());
+
+    itemRepository.saveAndFlush(item);
+
+    System.out.println("Request quantity: " + request.getQuantity());
+    System.out.println("Item before update: " + item.getQuantity());
+
+
+    return ItemUpdateResponse.builder()
+            .itemName(item.getItemName())
+            .price(item.getPrice())
+            .quantity(item.getQuantity())
+            .build();
+  }
+
 }

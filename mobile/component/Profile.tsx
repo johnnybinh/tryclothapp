@@ -44,6 +44,10 @@ export default function MyProfileScreen() {
                             lastName: data.result.lastName,
                             email: data.result.email,
                         });
+
+
+                        await AsyncStorage.setItem('id', data.result.id);
+                        await AsyncStorage.setItem('emailAccount', data.result.email);
                     } else {
                         console.error('Failed to fetch user data');
                     }

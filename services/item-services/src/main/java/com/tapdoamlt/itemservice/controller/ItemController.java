@@ -1,16 +1,13 @@
 package com.tapdoamlt.itemservice.controller;
 
+import com.tapdoamlt.itemservice.dtos.Item.request.ItemUpdateRequest;
+import com.tapdoamlt.itemservice.dtos.Item.response.ItemUpdateResponse;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.ModelAttribute;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
-import com.tapdoamlt.itemservice.dtos.Item.ItemRequest;
-import com.tapdoamlt.itemservice.dtos.Item.ItemResponse;
+import org.springframework.web.bind.annotation.*;
+import com.tapdoamlt.itemservice.dtos.Item.request.ItemRequest;
+import com.tapdoamlt.itemservice.dtos.Item.response.ItemResponse;
 import com.tapdoamlt.itemservice.services.CategoryServices;
 import com.tapdoamlt.itemservice.services.ItemServices;
 import io.minio.MinioClient;
@@ -39,7 +36,7 @@ public class ItemController {
       return ResponseEntity.ok("ok");
     } catch (Exception e) {
       System.out.println(e);
-      return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("you fucked up!");
+      return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("error");
     }
   }
 
@@ -53,5 +50,10 @@ public class ItemController {
   public ResponseEntity<ItemResponse> getItemWithId(@PathVariable("id") Integer itemId) {
     ItemResponse res = itemServices.getItemWithId(itemId);
     return ResponseEntity.ok(res);
+  }
+
+  @PutMapping("/update/{id}")
+  ItemUpdateResponse updateUser(@PathVariable("id") Integer itemId, @RequestBody ItemUpdateRequest request){
+    return itemServices.updateItem(itemId, request);
   }
 }

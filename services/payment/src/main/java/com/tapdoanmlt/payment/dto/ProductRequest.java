@@ -9,7 +9,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class ProductRequest {
     private String name;
+    private int price;
+    private int quantity;
     private String currency;
-    private Long amount;
-    private Long quantity;
 }

@@ -6,12 +6,12 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 @Data
-@NoArgsConstructor
 @AllArgsConstructor
+@NoArgsConstructor
 @Builder
 public class StripeResponse {
     private String status;
     private String message;
-    private String sessionID;
+    private String sessionId;
     private String sessionUrl;
 }
