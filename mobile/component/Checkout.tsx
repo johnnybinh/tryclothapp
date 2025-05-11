@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, {useEffect, useState} from 'react';
 import {
     SafeAreaView,
     StyleSheet,
@@ -11,12 +11,37 @@ import {
 } from 'react-native';
 import {router} from "expo-router";
 import {Ionicons} from "@expo/vector-icons";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 
 const Checkout= () => {
     const [items, setItems] = useState([
         { id: 1, name: 'White And Black Shirt', size: 'XXL', quantity: 1, price: 200000, selected: true },
         { id: 2, name: 'White And Black Shirt', size: 'XXL', quantity: 1, price: 250000, selected: true },
     ]);
+    const [data, setData] = useState(null);
+
+    useEffect(() => {
+
+        const itemId = AsyncStorage.getItem('selectedClothIdCart')
+        let intervalId: NodeJS.Timeout;
+
+        const fetchData = async () => {
+            try {
+                const response = await fetch('http://localhost:8082/item/${itemId}');
+                if (!response.ok) {
+                    throw new Error(`Failed to fetch data: ${response.statusText}`);
+                }
+                const result = await response.json();
+                setData(result);
+            } catch (error) {
+                console.error('Error fetching data:', error);
+            }
+        };
+
+        intervalId = setInterval(fetchData, 5000);
+
+        return () => clearInterval(intervalId);
+    }, []);
 
     const updateQuantity = (id, increment) => {
         setItems(

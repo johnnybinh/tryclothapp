@@ -85,7 +85,7 @@ const settings = () => {
             </TouchableOpacity>
             <View style={styles.divider} />
 
-            <TouchableOpacity style={styles.menuItem} onPress={() => router.push("/(tabs)/account")}>
+            <TouchableOpacity style={styles.menuItem}>
               <Ionicons name="person-outline" size={24} color="black" />
               <Text style={styles.menuText}>Account</Text>
             </TouchableOpacity>
