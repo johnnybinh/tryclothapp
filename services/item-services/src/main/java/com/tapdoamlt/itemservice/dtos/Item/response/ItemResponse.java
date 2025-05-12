@@ -13,4 +13,5 @@ public class ItemResponse {
   public String description;
   public List<String> tempUrl;
   public int quantity;
+    public Long price;
 }

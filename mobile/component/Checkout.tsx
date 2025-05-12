@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from 'react';
+import React, { useEffect, useState } from 'react';
 import {
     SafeAreaView,
     StyleSheet,
@@ -9,38 +9,37 @@ import {
     ScrollView,
     StatusBar,
 } from 'react-native';
-import {router} from "expo-router";
-import {Ionicons} from "@expo/vector-icons";
+import { router } from "expo-router";
+import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
-const Checkout= () => {
-    const [items, setItems] = useState([
-        { id: 1, name: 'White And Black Shirt', size: 'XXL', quantity: 1, price: 200000, selected: true },
-        { id: 2, name: 'White And Black Shirt', size: 'XXL', quantity: 1, price: 250000, selected: true },
-    ]);
-    const [data, setData] = useState(null);
+const Checkout = () => {
+    const [items, setItems] = useState([]);
 
     useEffect(() => {
-
-        const itemId = AsyncStorage.getItem('selectedClothIdCart')
-        let intervalId: NodeJS.Timeout;
-
-        const fetchData = async () => {
+        const fetchCartItems = async () => {
             try {
-                const response = await fetch('http://localhost:8082/item/${itemId}');
-                if (!response.ok) {
-                    throw new Error(`Failed to fetch data: ${response.statusText}`);
-                }
-                const result = await response.json();
-                setData(result);
+                const storedCart = await AsyncStorage.getItem("cartItems");
+                const parsedCart = storedCart ? JSON.parse(storedCart) : [];
+                const formattedItems = Array.isArray(parsedCart)
+                    ? parsedCart.map((item: any) => {
+                        return {
+                            id: item.itemId,
+                            name: item.itemName,
+                            price: item.price,
+                            quantity: item.quantity || 1,
+                            selected: true,
+                            imageUrl: item.tempUrl?.[0] || item.imageUrl,
+                        };
+                    })
+                    : [];
+                setItems(formattedItems);
             } catch (error) {
-                console.error('Error fetching data:', error);
+                console.error("Error loading cart items", error);
             }
         };
 
-        intervalId = setInterval(fetchData, 5000);
-
-        return () => clearInterval(intervalId);
+        fetchCartItems();
     }, []);
 
     const updateQuantity = (id, increment) => {
@@ -73,12 +72,11 @@ const Checkout= () => {
 
     const backToHome = () => {
         router.back();
-    }
+    };
 
     const totalPrice = items
         .filter(item => item.selected)
         .reduce((sum, item) => sum + item.price * item.quantity, 0);
-
 
     return (
         <SafeAreaView style={styles.container}>
@@ -93,26 +91,24 @@ const Checkout= () => {
                 <View style={styles.placeholder} />
             </View>
 
-            {/* Product List */}
             <ScrollView style={styles.productList}>
                 {items.map((item) => (
                     <View key={item.id}>
                         <View style={styles.productItem}>
                             <Image
-                                source={{ uri: 'https://via.placeholder.com/80x80' }}
+                                source={{ uri: item.imageUrl }}
                                 style={styles.productImage}
                             />
 
                             <View style={styles.productInfo}>
                                 <Text style={styles.productName}>{item.name}</Text>
-                                <Text style={styles.productSize}>Size: {item.size}</Text>
-
+]
                                 <View style={styles.quantityControl}>
                                     <TouchableOpacity
                                         style={[styles.quantityButton, styles.plusButton]}
-                                        onPress={() => updateQuantity(item.id, 1)}
+                                        onPress={() => updateQuantity(item.id, -1)}
                                     >
-                                        <Text style={styles.quantityButtonText}>+</Text>
+                                        <Text style={styles.quantityButtonText}>-</Text>
                                     </TouchableOpacity>
 
                                     <View style={styles.quantityValue}>
@@ -121,9 +117,9 @@ const Checkout= () => {
 
                                     <TouchableOpacity
                                         style={[styles.quantityButton, styles.minusButton]}
-                                        onPress={() => updateQuantity(item.id, -1)}
+                                        onPress={() => updateQuantity(item.id, 1)}
                                     >
-                                        <Text style={styles.quantityButtonText}>-</Text>
+                                        <Text style={styles.quantityButtonText}>+</Text>
                                     </TouchableOpacity>
                                 </View>
                             </View>
@@ -174,10 +170,6 @@ const styles = StyleSheet.create({
     },
     backButton: {
         padding: 8,
-    },
-    backButtonText: {
-        fontSize: 18,
-        fontWeight: 'bold',
     },
     headerTitle: {
         fontSize: 18,
@@ -282,17 +274,11 @@ const styles = StyleSheet.create({
         fontSize: 16,
         fontWeight: 'bold',
     },
-    totalPriceContainer: {
-        padding: 16,
-        borderTopWidth: 1,
-        borderBottomWidth: 1,
-        borderColor: '#f0f0f0',
-        backgroundColor: '#fff',
-    },
     totalPriceText: {
         fontSize: 18,
         fontWeight: 'bold',
         textAlign: 'right',
+        margin: 16,
     },
 });
 

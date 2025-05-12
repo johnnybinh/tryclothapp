@@ -50,6 +50,7 @@ public class ItemServices {
                 .itemId(item.getItemId())
                 .tempUrl(urlList)
                 .quantity(item.getQuantity())
+                .price(item.getPrice())
                 .build();
         res.add(itemRes);
       }
@@ -77,6 +78,7 @@ public class ItemServices {
         .tempUrl(imageUrl)
             .itemId(item.getItemId())
             .quantity(item.getQuantity())
+            .price(item.getPrice())
             .build();
     return res;
   }

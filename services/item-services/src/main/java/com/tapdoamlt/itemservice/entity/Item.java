@@ -39,6 +39,7 @@ public class Item {
   @Column(name = "quantity")
   int quantity;
 
+
   @JsonIgnore
   @ManyToOne
   @JoinColumn(name = "category_id") // Foreign key column in the 'item' table
