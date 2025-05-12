@@ -12,6 +12,7 @@ import {
 import { router } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { checkout } from "@/hooks/useCheckout";
 
 const Checkout = () => {
     const [items, setItems] = useState([]);
@@ -121,6 +122,10 @@ const Checkout = () => {
                                     >
                                         <Text style={styles.quantityButtonText}>+</Text>
                                     </TouchableOpacity>
+
+                                    <Text style={styles.itemPrice}>
+                                        {new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(item.price)}
+                                    </Text>
                                 </View>
                             </View>
 
@@ -144,7 +149,7 @@ const Checkout = () => {
 
             {/* Checkout Button */}
             <View style={styles.footer}>
-                <TouchableOpacity style={styles.checkoutButton}>
+                <TouchableOpacity style={styles.checkoutButton} onPress={checkout}>
                     <Text style={styles.checkoutButtonText}>
                         Checkout
                     </Text>
@@ -268,10 +273,17 @@ const styles = StyleSheet.create({
         padding: 16,
         alignItems: 'center',
         justifyContent: 'center',
+        cursor: 'pointer',
     },
     checkoutButtonText: {
         color: 'white',
         fontSize: 16,
+        fontWeight: 'bold',
+    },
+    itemPrice: {
+        marginLeft: 48,
+        fontSize: 14,
+        color: '#333',
         fontWeight: 'bold',
     },
     totalPriceText: {
