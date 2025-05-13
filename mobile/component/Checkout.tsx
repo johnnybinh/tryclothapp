@@ -103,30 +103,29 @@ const Checkout = () => {
 
                             <View style={styles.productInfo}>
                                 <Text style={styles.productName}>{item.name}</Text>
-]
-                                <View style={styles.quantityControl}>
-                                    <TouchableOpacity
-                                        style={[styles.quantityButton, styles.plusButton]}
-                                        onPress={() => updateQuantity(item.id, -1)}
-                                    >
-                                        <Text style={styles.quantityButtonText}>-</Text>
-                                    </TouchableOpacity>
+                                <Text style={styles.itemPrice}>
+                                    {new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(item.price)}
+                                </Text>
+                            </View>
 
-                                    <View style={styles.quantityValue}>
-                                        <Text>{item.quantity}</Text>
-                                    </View>
+                            <View style={styles.quantityControl}>
+                                <TouchableOpacity
+                                    style={[styles.quantityButton, styles.minusButton]}
+                                    onPress={() => updateQuantity(item.id, -1)}
+                                >
+                                    <Text style={styles.quantityButtonText}>-</Text>
+                                </TouchableOpacity>
 
-                                    <TouchableOpacity
-                                        style={[styles.quantityButton, styles.minusButton]}
-                                        onPress={() => updateQuantity(item.id, 1)}
-                                    >
-                                        <Text style={styles.quantityButtonText}>+</Text>
-                                    </TouchableOpacity>
-
-                                    <Text style={styles.itemPrice}>
-                                        {new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(item.price)}
-                                    </Text>
+                                <View style={styles.quantityValue}>
+                                    <Text>{item.quantity}</Text>
                                 </View>
+
+                                <TouchableOpacity
+                                    style={[styles.quantityButton, styles.plusButton]}
+                                    onPress={() => updateQuantity(item.id, 1)}
+                                >
+                                    <Text style={styles.quantityButtonText}>+</Text>
+                                </TouchableOpacity>
                             </View>
 
                             <TouchableOpacity
@@ -190,6 +189,7 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         padding: 16,
         alignItems: 'center',
+        position: 'relative',
     },
     productImage: {
         width: 80,
@@ -200,6 +200,7 @@ const styles = StyleSheet.create({
     productInfo: {
         flex: 1,
         marginLeft: 16,
+        justifyContent: 'space-between',
     },
     productName: {
         fontSize: 16,
@@ -212,6 +213,9 @@ const styles = StyleSheet.create({
         marginBottom: 12,
     },
     quantityControl: {
+        position: 'absolute',
+        bottom: 8,
+        right: 8,
         flexDirection: 'row',
         alignItems: 'center',
     },
@@ -221,6 +225,7 @@ const styles = StyleSheet.create({
         borderRadius: 4,
         alignItems: 'center',
         justifyContent: 'center',
+        backgroundColor: '#7c4dff',
     },
     plusButton: {
         backgroundColor: '#7c4dff',
@@ -237,9 +242,12 @@ const styles = StyleSheet.create({
         width: 36,
         alignItems: 'center',
         justifyContent: 'center',
+        marginHorizontal: 8,
     },
     checkButton: {
-        padding: 8,
+        padding: 16,
+        marginBottom: 24,
+        marginRight: 16,
     },
     checkmark: {
         width: 24,
@@ -281,10 +289,10 @@ const styles = StyleSheet.create({
         fontWeight: 'bold',
     },
     itemPrice: {
-        marginLeft: 48,
         fontSize: 14,
         color: '#333',
         fontWeight: 'bold',
+        marginTop: 8,
     },
     totalPriceText: {
         fontSize: 18,

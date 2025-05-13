@@ -42,6 +42,8 @@ public class AuthenticationFilter implements GlobalFilter, Ordered {
             "/tryclothapp/accounts/registration",
             "/notification/email/.*",
             "/tryclothapp/accounts/reset-password",
+            "/item/.*",
+            "/payment/.*",
     };
 
     @Value("${app.api-prefix}")

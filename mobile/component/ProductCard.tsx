@@ -51,11 +51,11 @@ const styles = StyleSheet.create({
         textAlign: "center",
     },
     subtitle: {
-        fontSize: 18, // Match the font size of the title
-        fontWeight: "bold", // Match the font weight of the title
+        fontSize: 18,
+        fontWeight: "bold",
         color: "#6B7280",
-        textAlign: "center", // Center the text
-        marginTop: 8, // Add spacing between the title and price
+        textAlign: "center",
+        marginTop: 8,
     },
     button: {
         marginTop: 8,

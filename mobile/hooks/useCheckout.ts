@@ -11,7 +11,7 @@ export const checkout = async () => {
             return;
         }
 
-        const response = await fetch(`http://localhost:8084/api/v1/payment/checkout`, {
+        const response = await fetch(`http://localhost:8888/api/v1/payment/checkout`, {
             method: "POST",
             headers: {
                 "Content-Type": "application/json",
@@ -27,7 +27,7 @@ export const checkout = async () => {
         });
 
         if (!response.ok) {
-            const errorText = await response.text(); // Capture server error message
+            const errorText = await response.text();
             throw new Error(`HTTP error! status: ${response.status}, message: ${errorText}`);
         }
 
