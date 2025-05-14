@@ -53,7 +53,13 @@ public class ItemController {
   }
 
   @PutMapping("/update/{id}")
-  ItemUpdateResponse updateUser(@PathVariable("id") Integer itemId, @RequestBody ItemUpdateRequest request){
+  ItemUpdateResponse updateUser(@PathVariable("id") Integer itemId, @RequestBody ItemUpdateRequest request) {
     return itemServices.updateItem(itemId, request);
+  }
+
+  @PutMapping("/update-quantity/{id}")
+  public ResponseEntity<ItemResponse> updateQuantity(@PathVariable Integer id, @RequestBody Integer req) {
+    ItemResponse itemResponse = itemServices.updateItemQuantity(id, req);
+    return ResponseEntity.ok(itemResponse);
   }
 }

@@ -7,10 +7,15 @@ import {
   StyleSheet,
 } from "react-native";
 import { Link, router } from "expo-router";
-import {FontAwesome, Ionicons} from "@expo/vector-icons";
+import { FontAwesome, Ionicons } from "@expo/vector-icons";
 import Toast from "react-native-toast-message";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
+/*Hack Fix
+change all backend url to corresponding port
+remove api/v1
+stupid fuck
+*/
 const LoginScreen = () => {
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
   const [username, setUsername] = useState("");
@@ -19,7 +24,7 @@ const LoginScreen = () => {
   const handleSubmit = async () => {
     try {
       const response = await fetch(
-        "http://localhost:8888/api/v1/tryclothapp/auth/token",
+        "http://localhost:8080/tryclothapp/auth/token",
         {
           method: "POST",
           headers: {
@@ -61,7 +66,6 @@ const LoginScreen = () => {
       });
     }
   };
-  
 
   return (
     <View style={styles.container}>
@@ -90,24 +94,35 @@ const LoginScreen = () => {
         onChangeText={setPassword}
       />
       <TouchableOpacity
-          style={styles.eyeIcon}
-          onPress={() => setIsPasswordVisible(!isPasswordVisible)}
+        style={styles.eyeIcon}
+        onPress={() => setIsPasswordVisible(!isPasswordVisible)}
       >
         <FontAwesome
-            name={isPasswordVisible ? "eye" : "eye-slash"}
-            size={20}
-            color="#6b7280"
+          name={isPasswordVisible ? "eye" : "eye-slash"}
+          size={20}
+          color="#6b7280"
         />
       </TouchableOpacity>
-      <Text style={styles.forgotPassword} onPress={() => router.push("/(tabs)/auth/forgot_password")}>Forgot password?</Text>
+      <Text
+        style={styles.forgotPassword}
+        onPress={() => router.push("/(tabs)/auth/forgot_password")}
+      >
+        Forgot password?
+      </Text>
 
       <TouchableOpacity style={styles.button} onPress={handleSubmit}>
         <Text style={styles.buttonText}>Sign In</Text>
       </TouchableOpacity>
       <Text style={styles.footerText}>
         Don't have an account?
-          <Text style={styles.signUp} onPress={() => {router.push("/(tabs)/auth/register");}}>Sign Up</Text>
-
+        <Text
+          style={styles.signUp}
+          onPress={() => {
+            router.push("/(tabs)/auth/register");
+          }}
+        >
+          Sign Up
+        </Text>
       </Text>
       <Toast />
     </View>

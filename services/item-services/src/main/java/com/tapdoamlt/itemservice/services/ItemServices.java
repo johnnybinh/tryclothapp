@@ -46,12 +46,12 @@ public class ItemServices {
         }
         ItemResponse itemRes = ItemResponse.builder().itemName(item.getItemName())
             .description(item
-                    .getItemDescription())
-                .itemId(item.getItemId())
-                .tempUrl(urlList)
-                .quantity(item.getQuantity())
-                .price(item.getPrice())
-                .build();
+                .getItemDescription())
+            .itemId(item.getItemId())
+            .tempUrl(urlList)
+            .quantity(item.getQuantity())
+            .price(item.getPrice())
+            .build();
         res.add(itemRes);
       }
     }
@@ -73,13 +73,13 @@ public class ItemServices {
       }
     }
     ItemResponse res = ItemResponse.builder()
-            .itemName(item.getItemName())
-            .description(item.getItemDescription())
+        .itemName(item.getItemName())
+        .description(item.getItemDescription())
         .tempUrl(imageUrl)
-            .itemId(item.getItemId())
-            .quantity(item.getQuantity())
-            .price(item.getPrice())
-            .build();
+        .itemId(item.getItemId())
+        .quantity(item.getQuantity())
+        .price(item.getPrice())
+        .build();
     return res;
   }
 
@@ -106,7 +106,7 @@ public class ItemServices {
 
   public ItemUpdateResponse updateItem(Integer itemId, ItemUpdateRequest request) {
     Item item = itemRepository.findById(itemId)
-            .orElseThrow(() -> new RuntimeException("Item not found"));
+        .orElseThrow(() -> new RuntimeException("Item not found"));
 
     item.setItemName(request.getItemName());
     item.setPrice(request.getPrice());
@@ -117,12 +117,24 @@ public class ItemServices {
     System.out.println("Request quantity: " + request.getQuantity());
     System.out.println("Item before update: " + item.getQuantity());
 
-
     return ItemUpdateResponse.builder()
-            .itemName(item.getItemName())
-            .price(item.getPrice())
-            .quantity(item.getQuantity())
-            .build();
+        .itemName(item.getItemName())
+        .price(item.getPrice())
+        .quantity(item.getQuantity())
+        .build();
   }
 
+  public ItemResponse updateItemQuantity(Integer id, Integer quantity) {
+    Item item = itemRepository.findById(id)
+        .orElseThrow(() -> new RuntimeException("Item not found"));
+
+    item.setQuantity(quantity);
+    itemRepository.saveAndFlush(item);
+
+    return ItemResponse.builder()
+        .itemName(item.getItemName())
+        .price(item.getPrice())
+        .quantity(item.getQuantity())
+        .build();
+  }
 }
