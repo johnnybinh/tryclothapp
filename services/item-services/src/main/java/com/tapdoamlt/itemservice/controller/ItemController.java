@@ -40,7 +40,7 @@ public class ItemController {
     }
   }
 
-  @GetMapping("/")
+  @GetMapping
   public ResponseEntity<List<ItemResponse>> getItem() {
     return ResponseEntity.ok(itemServices.getAllItem());
 
