@@ -1,7 +1,9 @@
 package com.tapdoamlt.itemservice.controller;
 
+import com.tapdoamlt.itemservice.dtos.Item.request.ItemUpdateQuantityRequest;
 import com.tapdoamlt.itemservice.dtos.Item.request.ItemUpdateRequest;
 import com.tapdoamlt.itemservice.dtos.Item.response.ItemUpdateResponse;
+import com.tapdoamlt.itemservice.dtos.Item.response.ItemWithReservesResponse;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -58,8 +60,8 @@ public class ItemController {
   }
 
   @PutMapping("/update-quantity/{id}")
-  public ResponseEntity<ItemResponse> updateQuantity(@PathVariable Integer id, @RequestBody Integer req) {
-    ItemResponse itemResponse = itemServices.updateItemQuantity(id, req);
+  public ResponseEntity<ItemWithReservesResponse> updateQuantity(@PathVariable int id, @RequestBody ItemUpdateQuantityRequest req) {
+    ItemWithReservesResponse itemResponse = itemServices.updateItemQuantity(id, req.getQuantity());
     return ResponseEntity.ok(itemResponse);
   }
 }

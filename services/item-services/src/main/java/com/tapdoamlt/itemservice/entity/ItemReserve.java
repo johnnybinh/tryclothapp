@@ -2,6 +2,7 @@ package com.tapdoamlt.itemservice.entity;
 
 import java.util.List;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import jakarta.persistence.Column;
@@ -11,6 +12,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
+import jakarta.persistence.CollectionTable;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -30,10 +32,14 @@ public class ItemReserve {
   @GeneratedValue(strategy = GenerationType.IDENTITY)
   private Integer id;
 
-  @ElementCollection
-  private List<String> reservedUserIds;
+  @Column(unique = true, nullable = false)
+  private String email;
+
+  @Column(unique = true, nullable = false)
+  private String username;
 
   @ManyToOne
+  @JsonIgnore
   @JoinColumn(name = "item_id")
   private Item item;
 

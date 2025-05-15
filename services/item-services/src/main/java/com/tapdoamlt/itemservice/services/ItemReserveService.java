@@ -4,7 +4,7 @@ import java.util.Optional;
 import java.util.*;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.stereotype.Service;
-
+import com.tapdoamlt.itemservice.entity.ReserveUserInfo;
 import com.tapdoamlt.itemservice.entity.Item;
 import com.tapdoamlt.itemservice.entity.ItemReserve;
 import com.tapdoamlt.itemservice.Repository.ItemRepository;
@@ -15,30 +15,38 @@ import lombok.NoArgsConstructor;
 
 @AllArgsConstructor
 @Service
+
 public class ItemReserveService {
   private final ItemReserveRepository itemReserveRepository;
   private final ItemRepository itemRepository;
 
   public Optional<Item> findItemById(Integer itemId) {
-    return itemRepository.findById(itemId);
+    return Optional.of(itemRepository.getReferenceById(itemId));
   }
 
-  public void newReserve(Integer item_id, String user_id) {
-    Item item = findItemById(item_id).orElse(null);
-    if (item == null) {
-      System.out.println("you fucking dumbass");
-    } else {
-      ItemReserve curr = itemReserveRepository.getByItem_ItemId(item_id);
-      if (curr == null) {
-        curr = new ItemReserve();
-        curr.setItem(item);
-        curr.setReservedUserIds(new ArrayList<>());
-        itemReserveRepository.save(curr);
+  public void newReserve(Integer item_id, String username, String userEmail) {
+    System.out.println(item_id);
+    Item item = itemRepository.findById(item_id).orElse(null);
+      try {
+        System.out.println(item);
+
+
+            ItemReserve curr = new ItemReserve();
+            curr.setItem(item);
+
+          curr.setEmail(userEmail);
+          curr.setUsername(username);
+          itemReserveRepository.save(curr);
+
+      } catch (Exception e) {
+        System.out.println(e.getMessage());
+        System.out.println(item);
       }
-      List<String> idList = curr.getReservedUserIds();
-      idList.add(user_id);
-      curr.setReservedUserIds(idList);
-      itemReserveRepository.save(curr);
-    }
+
+
+  };
+
+  public List<ItemReserve> getAllReservesByItem(Item item) {
+    return itemReserveRepository.findAllByItem(item);
   }
 }

@@ -125,7 +125,7 @@ const DetailsScreen = () => {
 
   async function handleReserve() {
     console.log("reserve");
-    console.log(curUser.userData?.id);
+    console.log(curUser.userData);
     console.log();
     const res = await fetch(
       `http://localhost:8082/item/reserve/new-request/${itemDetails.itemId}`,
@@ -134,7 +134,10 @@ const DetailsScreen = () => {
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ userId: curUser.userData.id }),
+        body: JSON.stringify({
+          username: curUser.userData?.username,
+          userEmail: curUser.userData?.email,
+        }),
       }
     );
     console.log(res.body);

@@ -71,8 +71,12 @@ public class EmailService {
 
 
 
-    //fuck this up
-    public void sendEmailToUser(String toEmail, String htmlContent) {
+    /**
+     * Send an email to a user with a reminder about restocked items
+     * @param toEmail The recipient's email address
+     * @param username The recipient's username
+     */
+    public void sendEmailToUser(String toEmail, String username) {
         RestTemplate restTemplate = new RestTemplate();
 
         String url = "https://api.brevo.com/v3/smtp/email";
@@ -92,7 +96,7 @@ public class EmailService {
         body.put("sender", sender);
         body.put("to", new Map[]{to});
         body.put("subject", "Reminder Stock");
-        body.put("htmlContent", generateHtmlContentRemindStock());
+        body.put("htmlContent", generateHtmlContentRemindStock(username));
 
         HttpEntity<Map<String, Object>> entity = new HttpEntity<>(body, headers);
 
@@ -106,13 +110,14 @@ public class EmailService {
         }
     }
 
-    private String generateHtmlContentRemindStock() {
+    public String generateHtmlContentRemindStock(String username) {
         return "<html>" +
                 "<body>" +
                 "<h1>Reminder</h1>" +
-                "<p>Your cloth that you remind will restock.</p>" +
-                "<p>Please check on my app.</p>" +
-                "<p>Thank you!</p>" +
+                "<h3>hello " + username + "</h3>" +
+                "<p>One of the item you reserve has been restock.</p>" +
+                "<p>Please check on the app.</p>" +
+                "<p>Hope to see your money gone soon!</p>" +
                 "</body>" +
                 "</html>";
     }

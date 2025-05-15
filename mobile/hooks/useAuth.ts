@@ -5,6 +5,7 @@ export const useAuth = () => {
   const [userData, setUserData] = useState<{
     id: string;
     email: string;
+    username: string;
   } | null>(null);
 
   useEffect(() => {
@@ -40,9 +41,14 @@ export const useAuth = () => {
 
         if (res.ok) {
           const data = await res.json();
-          setUserData({ id: data.result.id, email: data.result.email });
+          setUserData({
+            id: data.result.id,
+            email: data.result.email,
+            username: data.result.username,
+          });
           await AsyncStorage.setItem("id", data.result.id);
           await AsyncStorage.setItem("emailAccount", data.result.email);
+          await AsyncStorage.setItem("username", data.result.username);
         }
       } catch (err) {
         console.error("Auth error:", err);

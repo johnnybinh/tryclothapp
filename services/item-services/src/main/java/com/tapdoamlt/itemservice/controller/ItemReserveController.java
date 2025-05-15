@@ -26,9 +26,9 @@ public class ItemReserveController {
   @PostMapping("/new-request/{id}")
   public ResponseEntity<String> addNewReserve(@PathVariable Integer id, @RequestBody newReserveRequest req) {
     try {
-      System.out.println(id + req.getUserId());
+      System.out.println(id);
       try {
-        itemReserveService.newReserve(id, req.getUserId());
+        itemReserveService.newReserve(id, req.getUsername(), req.getUserEmail());
         return ResponseEntity.status(HttpStatus.ACCEPTED).body("it work");
       } catch (Exception e) {
         System.out.println(e);

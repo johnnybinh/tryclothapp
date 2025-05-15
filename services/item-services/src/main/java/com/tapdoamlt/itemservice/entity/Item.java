@@ -17,6 +17,7 @@ import org.hibernate.annotations.CreationTimestamp;
 @AllArgsConstructor
 @NoArgsConstructor
 @Table(name = "item")
+@ToString(exclude = "category")
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class Item {
   @Id
