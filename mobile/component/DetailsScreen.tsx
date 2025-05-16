@@ -5,22 +5,8 @@ import { router } from "expo-router";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import Toast from "react-native-toast-message";
 import { useItemDetails } from "@/hooks/useItemDetails";
-import { renameKey } from "@/utils/storage";
 import HeartButton from "@/component/HeartButton";
 import { useAuth } from "@/hooks/useAuth";
-
-/*You unbelievable stupid motherfucker (binh talking to himself)
-I won't even claim that i know what is happening here.
-There is more red in this code than woman in their periods*/
-/* TODO: Fix this shit */
-
-/*
-If i ever to become a CEO,
-i will force my employee to use Open-source IDE
-not because im cheap, or to save cost
-but to prevent this shit from happening
-thank you for ur understanding
-*/
 
 interface ItemDetails {
   itemId: string;
@@ -124,11 +110,11 @@ const DetailsScreen = () => {
   }
 
   async function handleReserve() {
-    console.log("reserve");
-    console.log(curUser.userData);
-    console.log();
+    // console.log("reserve");
+    // console.log(curUser.userData);
+    // console.log();
     const res = await fetch(
-      `http://localhost:8082/item/reserve/new-request/${itemDetails.itemId}`,
+      `http://localhost:8888/api/v1/item/reserve/new-request/${itemDetails.itemId}`,
       {
         method: "POST",
         headers: {
@@ -140,7 +126,7 @@ const DetailsScreen = () => {
         }),
       }
     );
-    console.log(res.body);
+    // console.log(res.body);
   }
 
   return (

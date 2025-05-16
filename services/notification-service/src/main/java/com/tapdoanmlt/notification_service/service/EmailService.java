@@ -8,9 +8,12 @@ import com.tapdoanmlt.notification_service.exception.AppException;
 import com.tapdoanmlt.notification_service.exception.ErrorCode;
 import com.tapdoanmlt.notification_service.repository.httpclient.EmailClient;
 import feign.FeignException;
+import jakarta.validation.constraints.NotNull;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
+import lombok.experimental.NonFinal;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.*;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
@@ -25,7 +28,9 @@ import java.util.Map;
 public class EmailService {
     EmailClient emailClient;
 
-    String apiKey = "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";
+    @NonFinal
+    @Value("${email.api.key}")
+    protected String apiKey;
 
     public void sendOtpEmail(String toEmail, String otpCode) {
         RestTemplate restTemplate = new RestTemplate();
