@@ -1,5 +1,6 @@
 package com.tapdoanmlt.notification_service.controller;
 
+import com.tapdoanmlt.notification_service.dto.request.NotiRequest;
 import com.tapdoanmlt.notification_service.dto.request.VerifyOtpRequest;
 import com.tapdoanmlt.notification_service.dto.response.ApiResponse;
 import com.tapdoanmlt.notification_service.dto.request.SendEmailRequest;
@@ -10,6 +11,7 @@ import com.tapdoanmlt.notification_service.service.OtpStorageService;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -70,16 +72,26 @@ public class EmailController {
     }
 
 
-    @PostMapping("/email/send/{accountId}")
-    public ApiResponse<EmailResponse> sendEmailById(@RequestBody SendEmailRequest request) {
-        String toEmail = request.getTo().getEmail();
-        String message = request.getHtmlContent();
+//    @PostMapping("/email/send/{accountId}")
+//    public ApiResponse<EmailResponse> sendEmailById(@RequestBody SendEmailRequest request) {
+//        String toEmail = request.getTo().getEmail();
+//        String message = request.getHtmlContent();
+//
+//        emailService.sendEmailToUser(toEmail, message);
+//
+//        return ApiResponse.<EmailResponse>builder()
+//                .result(null)
+//                .message("Email sent successfully to " + toEmail)
+//                .build();
+//    }
 
-        emailService.sendEmailToUser(toEmail, message);
+    @PostMapping("/email/send/noti")
+    public ResponseEntity<String> sendEmailNoti(@RequestBody NotiRequest request) {
+        String toEmail = request.getEmail();
+        String userName = request.getUsername();
 
-        return ApiResponse.<EmailResponse>builder()
-                .result(null)
-                .message("Email sent successfully to " + toEmail)
-                .build();
+        emailService.sendEmailToUser(toEmail, userName);
+
+        return ResponseEntity.ok("sơn.com");
     }
 }

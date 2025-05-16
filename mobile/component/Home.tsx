@@ -9,49 +9,36 @@ import {
   Dimensions,
 } from "react-native";
 import { FontAwesome } from "@expo/vector-icons";
-import Axios from "axios";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import {router} from "expo-router";
+import ProductSection from "@/component/ProductSection";
+import { fetchItems } from "@/service/itemService";
 
 const { width: screenWidth } = Dimensions.get("window");
 
-const axiosInstance = Axios.create({ baseURL: "http://localhost:8082" });
-
-const fetchItem = async () => {
-  const res = await axiosInstance.get("/item/");
-  console.log(res.data);
-  return res.data;
-};
-
 const HomeScreen = () => {
+  const [items, setItem] = useState([]);
+
   useEffect(() => {
     const loadItem = async () => {
-      const res = await fetchItem();
+      const res = await fetchItems();
       setItem(res);
     };
     loadItem();
   }, []);
 
-  const [items, setItem] = useState([]);
   const handleCartPress = async () => {
     try {
-      const token = await AsyncStorage.getItem("token"); // Retrieve token from AsyncStorage
-
-      if (!token) {
-        router.push("/(tabs)/auth/login"); // Redirect to login if no token
-        return;
-      }
+      const token = await AsyncStorage.getItem("token");
+      if (!token) return router.push("/(tabs)/auth/login");
 
       const response = await fetch("http://localhost:8888/api/v1/tryclothapp/auth/introspect", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ token }),
       });
 
       const data = await response.json();
-
       if (response.ok && data.result.valid) {
         router.push("/checkout");
       } else {
@@ -62,19 +49,8 @@ const HomeScreen = () => {
     }
   };
 
-  const handleDetailsButton = async (itemId, quantity) => {
-    try {
-      await AsyncStorage.setItem('selectedItemId', JSON.stringify(itemId));
-      await AsyncStorage.setItem('selectedItemqQuantity', JSON.stringify(quantity));
-      router.push(`/details?itemId=${itemId}`);
-    } catch (error) {
-      console.error('Error saving itemId to AsyncStorage:', error);
-    }
-  };
-
   return (
       <View style={styles.container}>
-        {/* Header */}
         <View style={styles.header}>
           <Text style={styles.headerTitle}>Home</Text>
           <TouchableOpacity style={styles.cartIcon} onPress={handleCartPress}>
@@ -82,80 +58,20 @@ const HomeScreen = () => {
           </TouchableOpacity>
         </View>
 
-        {/* Main Content */}
         <ScrollView style={styles.mainContent}>
-          <Text style={styles.sectionTitle}>Featured</Text>
-          <ScrollView horizontal style={styles.horizontalScroll}>
-            {/* <View style={styles.productCard}>r
-            <Image
-                source={{ uri: "https://cdn.kkfashion.vn/26926-large_default/ao-thun-nu-mau-den-in-hinh-buom-asm16-35.jpg" }}
-                style={styles.productImage}
-            />
-            <View style={styles.productInfo}>
-              <Text style={styles.productTitle}>A Shirt</Text>
-              <Text style={styles.productSubtitle}>It's just a shirt</Text>
-              <TouchableOpacity style={styles.tryButton} onPress={handleTryNowButton}>
-                <Text style={styles.tryButtonText}>Try now!</Text>
-              </TouchableOpacity>
-            </View>
-          </View> */}
-            {/* <View style={styles.productCard}>
-            <Image
-                source={{ uri: "https://cdn.kkfashion.vn/26926-large_default/ao-thun-nu-mau-den-in-hinh-buom-asm16-35.jpg" }}
-                style={styles.productImage}
-            />
-            <View style={styles.productInfo}>
-              <Text style={styles.productTitle}>A Shirt</Text>
-              <Text style={styles.productSubtitle}>It's just a shirt</Text>
-              <TouchableOpacity style={styles.tryButton}>
-                <Text style={styles.tryButtonText}>Try now!</Text>
-              </TouchableOpacity>
-            </View>
-          </View> */}
-            {items.slice(12, 24).map((item) => (
-                <>
-                  <View style={styles.productCard} key={item.itemId}>
-                    <TouchableOpacity onPress={() => handleDetailsButton(item.itemId, item.quantity)}>
-                      <Image source={item.tempUrl} style={styles.productImage} />
-                    </TouchableOpacity>
-                    <View style={styles.productInfo}>
-                      <Text style={styles.productTitle}>{item.itemName}</Text>
-                      <Text style={styles.productSubtitle}></Text>
-                      <TouchableOpacity style={styles.tryButton} onPress={() => handleDetailsButton(item.itemId, item.quantity)}>
-                        <Text style={styles.tryButtonText}>Details</Text>
-                      </TouchableOpacity>
-                      <TouchableOpacity style={styles.detailsButton}>
-                        {/* <Link href={`/item/${item.itemId}`}>
-                      <Text style={styles.detailsText}>Details!</Text>{" "}
-                    </Link> */}
-                      </TouchableOpacity>
-                    </View>
-                  </View>
-                </>
-            ))}
-          </ScrollView>
-
-          <Text style={styles.sectionTitle}>You Might Like</Text>
-          <ScrollView horizontal style={styles.horizontalScroll}>
-            {items.slice(0, 12).map((item) => (
-                <>
-                  <View style={styles.productCard} key={item.itemId}>
-                    <Image source={item.tempUrl} style={styles.productImage} />
-                    <View style={styles.productInfo}>
-                      <Text style={styles.productTitle}>{item.itemName}</Text>
-                      <Text style={styles.productSubtitle}></Text>
-                      <TouchableOpacity style={styles.tryButton}>
-                        <Text style={styles.tryButtonText}>Try now!</Text>
-                      </TouchableOpacity>
-                    </View>
-                  </View>
-                </>
-            ))}
-          </ScrollView>
+          <ProductSection
+              title="Featured"
+              items={items.slice(12, 24)}
+          />
+          <ProductSection
+              title="You Might Like"
+              items={items.slice(0, 12)}
+          />
         </ScrollView>
       </View>
   );
 };
+
 
 const styles = StyleSheet.create({
   container: {

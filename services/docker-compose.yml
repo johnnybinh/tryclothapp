@@ -1,16 +1,76 @@
-version: "3"
+version: '3.8'
+
 services:
-  kafka:
-    image: 'bitnami/kafka:3.7.0'
-    container_name: kafka
-    hostname: kafka
-    ports:
-      - '9094:9094'
+  authentication:
+    image: mysql:8.0.36
     environment:
-      - KAFKA_CFG_NODE_ID=0
-      - KAFKA_CFG_PROCESS_ROLES=controller,broker
-      - KAFKA_CFG_CONTROLLER_QUORUM_VOTERS=0@kafka:9093
-      - KAFKA_CFG_LISTENERS=PLAINTEXT://:9092,CONTROLLER://:9093,EXTERNAL://:9094
-      - KAFKA_CFG_ADVERTISED_LISTENERS=PLAINTEXT://kafka:9092,EXTERNAL://localhost:9094
-      - KAFKA_CFG_LISTENER_SECURITY_PROTOCOL_MAP=CONTROLLER:PLAINTEXT,EXTERNAL:PLAINTEXT,PLAINTEXT:PLAINTEXT
-      - KAFKA_CFG_CONTROLLER_LISTENER_NAMES=CONTROLLER
+      MYSQL_ROOT_PASSWORD: ${AUTH_DB_PASSWORD}
+      MYSQL_DATABASE: tryclothapp
+    ports:
+      - "3306:3306/tcp"
+    restart: unless-stopped
+
+  item-storage:
+    image: quay.io/minio/minio
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    environment:
+      - MINIO_ROOT_USER=${MINIO_USER}
+      - MINIO_ROOT_PASSWORD=${MINIO_PASSWORD}
+    volumes:
+      - ./data:/data
+    command: server /data --console-address ":9001"
+
+  neo4j:
+    image: neo4j:5
+    container_name: neo4j-container
+    environment:
+      - NEO4J_AUTH=${PROFILE_DB_USERNAME}/${PROFILE_DB_PASSWORD}
+    ports:
+      - "7474:7474"
+      - "7687:7687"
+    volumes:
+      - neo4j_data:/data
+    restart: always
+
+  mongodb:
+    image: mongo:latest
+    container_name: mongodb-container
+    environment:
+      - MONGO_INITDB_ROOT_USERNAME=${EMAIL_DB_USERNAME}
+      - MONGO_INITDB_ROOT_PASSWORD=${EMAIL_DB_PASSWORD}
+      - MONGO_INITDB_DATABASE=notification-service
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+    restart: always
+
+#  api-gateway:
+#    build: ./api-gateway
+#    container_name: api-gateway
+#    ports:
+#      - "${GATEWAY_PORT}:${GATEWAY_PORT}"
+#    environment:
+#      GATEWAY_PORT: ${GATEWAY_PORT}
+#      API_PREFIX: ${API_PREFIX}
+#      GATEWAY_AUTH_SERVICE: ${GATEWAY_AUTH_SERVICE}
+#      GATEWAY_PROFILE_SERVICE: ${GATEWAY_PROFILE_SERVICE}
+#      GATEWAY_EMAIL_SERVICE: ${GATEWAY_EMAIL_SERVICE}
+#      GATEWAY_PAYMENT_SERVICE: ${GATEWAY_PAYMENT_SERVICE}
+#      GATEWAY_ITEM_SERVICE: ${GATEWAY_ITEM_SERVICE}
+#    restart: always
+#    depends_on:
+#      authentication:
+#        condition: service_started
+#      neo4j:
+#        condition: service_started
+#      mongodb:
+#        condition: service_started
+#      item-storage:
+#        condition: service_started
+volumes:
+  neo4j_data:
+  mongodb_data:
+

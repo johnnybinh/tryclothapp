@@ -15,7 +15,6 @@ import com.tapdoanmlt.payment.service.StripeService;
 
 
 @RestController
-@RequestMapping("/api/v1/payment")
 public class ProductCheckoutController {
     private final StripeService stripeService;
 

@@ -1,227 +1,148 @@
-import React, { useEffect, useState } from 'react';
-import { View, Text, Image, TouchableOpacity, StyleSheet } from 'react-native';
-import { FontAwesome } from '@expo/vector-icons';
-import { router, useLocalSearchParams } from 'expo-router';
+import React, { useState } from "react";
+import { View, Text, Image, TouchableOpacity, StyleSheet } from "react-native";
+import { FontAwesome } from "@expo/vector-icons";
+import { router } from "expo-router";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import {setToken} from "@/service/localStorageService";
 import Toast from "react-native-toast-message";
+import { useItemDetails } from "@/hooks/useItemDetails";
+import { renameKey } from "@/utils/storage";
+import HeartButton from "@/component/HeartButton";
+import { useAuth } from "@/hooks/useAuth";
 
-//Fetch data from user
+/*You unbelievable stupid motherfucker (binh talking to himself)
+I won't even claim that i know what is happening here.
+There is more red in this code than woman in their periods*/
+/* TODO: Fix this shit */
+
+/*
+If i ever to become a CEO,
+i will force my employee to use Open-source IDE
+not because im cheap, or to save cost
+but to prevent this shit from happening
+thank you for ur understanding
+*/
+
+interface ItemDetails {
+  itemId: string;
+  itemName: string;
+  imageUrl?: string;
+  tempUrl: string[];
+  price: number;
+  quantity: number;
+}
+
 const DetailsScreen = () => {
-  const [itemDetails, setItemDetails] = useState(null);
-    const [isHeartSelected, setIsHeartSelected] = useState(false);
-    const [heartCount, setHeartCount] = useState(910);
-    const [isReminderActive, setIsReminderActive] = useState(false);
-    const [token, setToken] = useState();
-    const [userData, setUserData] = useState<{ id: String; email: String} | null>(null);
+  const [isHeartSelected, setIsHeartSelected] = useState(false);
+  const [heartCount, setHeartCount] = useState(910);
 
-    //hook to getAccountId
-    useEffect(() => {
-        const fetchData = async () => {
-            try {
+  const { itemDetails } = useItemDetails<ItemDetails>(async (data) => {
+    const email = await AsyncStorage.getItem("emailAccount");
+    const id = await AsyncStorage.getItem("id");
+    const emailData = { to: { email } };
+    await fetch(`http://localhost:8888/api/v1/notification/email/send/${id}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(emailData),
+    });
+  });
 
-                //if token is not available then call refresh token
-                const storedToken = await AsyncStorage.getItem('token');
-                if (!storedToken) {
-                    const response = await fetch(
-                        "http://localhost:8888/api/v1/tryclothapp/auth/refresh",
-                        {
-                            method: "POST",
-                            headers: {
-                                "Content-Type": "application/json",
-                            },
-                            body: JSON.stringify({
-                                token: storedToken,
-                            }),
-                        }
-                    );
+  const toggleHeart = () => {
+    setIsHeartSelected((prev) => !prev);
+    setHeartCount((prev) => (isHeartSelected ? prev - 1 : prev + 1));
+  };
 
-                    const data = await response.json();
-
-                    if (response.ok && data.result) {
-                        await AsyncStorage.setItem('token', data.result);
-                        setToken(data.result);
-                    } else {
-                        return;
-                    }
-
-                }
-
-                if (storedToken) {
-                    const response = await fetch('http://localhost:8888/api/v1/tryclothapp/accounts/myInfo', {
-                        method: 'GET',
-                        headers: {
-                            Authorization: `Bearer ${storedToken}`,
-                        },
-                    });
-
-                    if (response.ok) {
-                        const data = await response.json();
-                        setUserData({
-                            id: data.result.id,
-                            email: data.result.email,
-                        });
-
-
-                        await AsyncStorage.setItem('id', data.result.id);
-                        await AsyncStorage.setItem('emailAccount', data.result.email);
-                    } else {
-                        console.error('Failed to fetch user data');
-                    }
-                }
-            } catch (error) {
-                console.error('Error fetching data:', error);
-            }
-        };
-
-        fetchData();
-    }, []);
-
-
-
-
-    //hook to fetch the details of cloth that user selected
-    useEffect(() => {
-        const fetchItemDetails = async () => {
-            try {
-                const storedItemId = await AsyncStorage.getItem('selectedItemId');
-                if (storedItemId) {
-                    const response = await fetch(`http://localhost:8082/item/${JSON.parse(storedItemId)}`);
-                    const data = await response.json();
-                    setItemDetails(data);
-                }
-            } catch (error) {
-                console.error('Error fetching item details:', error);
-            }
-        };
-
-        fetchItemDetails();
-    }, []);
-
-    //hook to fetch data quantity data after 1 sec
-    useEffect(() => {
-        let intervalId: NodeJS.Timeout;
-
-        const fetchAndCheckQuantity = async () => {
-            try {
-                const storedItemId = await AsyncStorage.getItem('selectedItemId');
-                if (storedItemId) {
-                    const response = await fetch(`http://localhost:8082/item/${JSON.parse(storedItemId)}`);
-                    const data = await response.json();
-
-                    if (data.quantity > 0 && data.quantity !== itemDetails?.quantity) {
-                        setItemDetails(data);
-                        await sendNotification(data);
-                    } else {
-                        setItemDetails(data);
-                    }
-                }
-            } catch (error) {
-                console.error('Error fetching and checking quantity:', error);
-            }
-        };
-
-        intervalId = setInterval(fetchAndCheckQuantity, 1000);
-
-        return () => clearInterval(intervalId);
-    }, [itemDetails]);
-
-
-    //send notification to user when quantity of cloth is changed
-    const sendNotification = async (data) => {
-        const selectedClothReminder = await AsyncStorage.getItem('selectedCloth');
-        const accountId = await AsyncStorage.getItem('id');
-        const email = await AsyncStorage.getItem('emailAccount');
-
-        // console.log("accountId", accountId);
-        // console.log("email", email);
-        // console.log("selectedClothReminder", selectedClothReminder);
-        try {
-            if (accountId) {
-                const emailData = {
-                    to: {
-                        email: email,
-
-                    },
-                };
-                const response = await fetch(`http://localhost:8888/api/v1/notification/email/send/${accountId}`, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
-                    body: JSON.stringify(emailData),
-                });
-
-                if (!response.ok) {
-                    throw new Error(`Failed to send email: ${response.statusText}`);
-                }
-            }
-        } catch (error) {
-            console.error('Error sending notification:', error);
-        }
-    };
-
-
-    const toggleHeart = () => {
-        setIsHeartSelected(prev => !prev);
-        setHeartCount(prev => (isHeartSelected ? prev - 1 : prev + 1));
-    };
-
-    // Loading state
-    if (!itemDetails) {
-        return (
-            <View style={styles.loadingContainer}>
-                <Text>Loading...</Text>
-            </View>
-        );
+  const handleTryNow = async () => {
+    if (itemDetails?.imageUrl) {
+      await AsyncStorage.setItem("selectedCloth", itemDetails.itemName);
+      router.push("/(tabs)/home/camera");
     }
+  };
 
-    const handleTryNow = async () => {
-        try {
-            if (itemDetails?.imageUrl) {
-                await AsyncStorage.setItem('selectedCloth', itemDetails.itemName);
-                router.push('/(tabs)/home/camera');
-            }
-        } catch (error) {
-            console.error('Error saving image:', error);
-        }
-    };
+  // const handleAddToCart = () => {
+  //     renameKey("selectedItemId", "selectedClothIdCart");
+  //     Toast.show({
+  //         type: "success",
+  //         text1: "Added to Cart",
+  //         text2: "The item has been added to your cart.",
+  //     });
+  // };
 
-    // Đổi tên key trong AsyncStorage
-    const renameAsyncStorageKey = async (oldKey, newKey) => {
-        try {
-            const value = await AsyncStorage.getItem(oldKey);
-            if (value !== null) {
-                await AsyncStorage.setItem(newKey, value); // lưu với tên mới
-                await AsyncStorage.removeItem(oldKey);     // xóa key cũ
-                console.log(`Renamed key from ${oldKey} to ${newKey}`);
-            } else {
-                console.log(`Key "${oldKey}" not found`);
-            }
-        } catch (error) {
-            console.error('Error renaming key in AsyncStorage:', error);
-        }
-    };
+  const curUser = useAuth();
 
+  const handleAddToCart = async () => {
+    try {
+      if (!itemDetails) {
+        console.error("Item details are null or undefined.");
+        return;
+      }
 
-    const handleAddToCart= () => {
-        renameAsyncStorageKey('selectedItemId', 'selectedClothIdCart');
+      const existingCart = await AsyncStorage.getItem("cartItems");
+      let cart = existingCart ? JSON.parse(existingCart) : [];
 
-        Toast.show({
-            type: 'success',
-            text1: 'Added to Cart',
-            text2: 'The item has been added to your cart.',
+      const itemIndex = cart.findIndex(
+        (item) => item.itemId === itemDetails.itemId
+      );
+      if (itemIndex !== -1) {
+        cart[itemIndex].quantity += 1;
+      } else {
+        cart.push({
+          itemId: itemDetails.itemId,
+          itemName: itemDetails.itemName,
+          imageUrl: itemDetails.tempUrl?.[0] || "",
+          quantity: 1,
+          price: itemDetails.price || 0,
         });
+      }
+
+      await AsyncStorage.setItem("cartItems", JSON.stringify(cart));
+
+      Toast.show({
+        type: "success",
+        text1: "Added to Cart",
+        text2: "The item has been added to your cart.",
+      });
+    } catch (error) {
+      console.error("Error adding to cart", error);
     }
+  };
 
-
-
-
-    //when back remove selectedCloth from asyncStorage
-    const handleBackButton = async () => {
-        router.back();
-        await AsyncStorage.removeItem('selectedCloth');
+  const handleBackButton = async () => {
+    try {
+      router.back();
+      await AsyncStorage.removeItem("selectedCloth");
+    } catch (error) {
+      console.error("Error handling back button", error);
     }
+  };
+
+  if (!itemDetails) {
+    return (
+      <View style={styles.loadingContainer}>
+        <Text>Loading...</Text>
+      </View>
+    );
+  }
+
+  async function handleReserve() {
+    console.log("reserve");
+    console.log(curUser.userData);
+    console.log();
+    const res = await fetch(
+      `http://localhost:8082/item/reserve/new-request/${itemDetails.itemId}`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          username: curUser.userData?.username,
+          userEmail: curUser.userData?.email,
+        }),
+      }
+    );
+    console.log(res.body);
+  }
+
   return (
     <View style={styles.container}>
       {/* Header */}
@@ -234,31 +155,41 @@ const DetailsScreen = () => {
       </View>
 
       {/* Item Details */}
-        <Image source={{ uri: itemDetails.tempUrl[0] }} style={styles.image} />      <Text style={styles.title}>{itemDetails.itemName}</Text>
-
-      {/* Icon Row */}
+      <Image source={{ uri: itemDetails.tempUrl[0] }} style={styles.image} />
+      <Text style={styles.title}>{itemDetails.itemName}</Text>
+      <Text style={styles.title}>
+        {new Intl.NumberFormat("vi-VN", {
+          style: "currency",
+          currency: "VND",
+        }).format(itemDetails.price)}
+      </Text>
+      {/* Icons */}
       <View style={styles.iconRow}>
-        <View style={styles.iconContainer}>
-            <TouchableOpacity onPress={toggleHeart} style={styles.iconContainer}>
-                <FontAwesome
-                    name="heart"
-                    size={24}
-                    color={isHeartSelected ? "red" : "gray"}
-                />
-                <Text style={styles.iconText}>{heartCount}</Text>
-            </TouchableOpacity>
-        </View>
+        <HeartButton
+          isSelected={isHeartSelected}
+          count={heartCount}
+          onPress={toggleHeart}
+        />
+        {itemDetails.quantity == 0 ? (
+          <TouchableOpacity onPress={handleReserve} style={{ height: "auto" }}>
+            <Text style={{ fontSize: 18, fontWeight: "condensed" }}>
+              Reserve
+            </Text>
+          </TouchableOpacity>
+        ) : (
+          <Text>son</Text>
+        )}
       </View>
 
-        <Text style={styles.description}>Quantity: {itemDetails.quantity}</Text>
-
+      <Text style={styles.description}>Quantity: {itemDetails.quantity}</Text>
+      <View></View>
       <TouchableOpacity style={styles.button} onPress={handleTryNow}>
         <Text style={styles.buttonText}>Try Now</Text>
       </TouchableOpacity>
 
-        <TouchableOpacity style={styles.button} onPress={handleAddToCart}>
-            <Text style={styles.buttonText}>Add to Cart</Text>
-        </TouchableOpacity>
+      <TouchableOpacity style={styles.button} onPress={handleAddToCart}>
+        <Text style={styles.buttonText}>Add to Cart</Text>
+      </TouchableOpacity>
     </View>
   );
 };
@@ -266,76 +197,76 @@ const DetailsScreen = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f3f4f6',
-    alignItems: 'center',
+    backgroundColor: "#f3f4f6",
+    alignItems: "center",
   },
   loadingContainer: {
     flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: "center",
+    alignItems: "center",
   },
   header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    width: '100%',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    width: "100%",
     paddingTop: 60,
     paddingHorizontal: 16,
     paddingBottom: 16,
     borderBottomWidth: 1,
-    borderBottomColor: '#e5e7eb',
-    backgroundColor: '#ffffff',
+    borderBottomColor: "#e5e7eb",
+    backgroundColor: "#ffffff",
   },
   headerText: {
     fontSize: 20,
-    fontWeight: 'bold',
-    color: '#333333',
+    fontWeight: "bold",
+    color: "#333333",
   },
   image: {
-    width: '100%',
+    width: "100%",
     height: 400,
-    resizeMode: 'contain',
+    resizeMode: "contain",
   },
   title: {
     fontSize: 20,
-    fontWeight: 'bold',
+    fontWeight: "bold",
     marginTop: 16,
   },
   description: {
     fontSize: 16,
-    color: '#6b7280',
-    textAlign: 'center',
+    color: "#6b7280",
+    textAlign: "center",
     marginTop: 8,
     paddingHorizontal: 16,
   },
   iconRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-around',
-    width: '100%',
+    flexDirection: "row",
+    justifyContent: "space-around",
+    width: "100%",
     paddingVertical: 16,
     borderTopWidth: 1,
     borderBottomWidth: 1,
-    borderColor: '#e5e7eb',
+    borderColor: "#e5e7eb",
   },
   iconContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
   },
   iconText: {
     marginLeft: 8,
     fontSize: 16,
   },
   button: {
-    backgroundColor: '#6b21a8',
+    backgroundColor: "#6b21a8",
     paddingVertical: 12,
     paddingHorizontal: 32,
     borderRadius: 8,
     marginTop: 16,
   },
   buttonText: {
-    color: 'white',
+    color: "white",
     fontSize: 16,
-    fontWeight: 'bold',
+    fontWeight: "bold",
   },
 });
 
