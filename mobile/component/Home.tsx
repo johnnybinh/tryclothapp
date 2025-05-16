@@ -2,30 +2,33 @@ import React, { useEffect, useState } from "react";
 import {
   View,
   Text,
-  Image,
   ScrollView,
   TouchableOpacity,
   StyleSheet,
   Dimensions,
+  TextInput
 } from "react-native";
 import { FontAwesome } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import {router} from "expo-router";
+import { router } from "expo-router";
 import ProductSection from "@/component/ProductSection";
-import { fetchItems } from "@/service/itemService";
+import { useSearch } from "@/hooks/useSearch";
 
 const { width: screenWidth } = Dimensions.get("window");
 
 const HomeScreen = () => {
-  const [items, setItem] = useState([]);
+  const [searchText, setSearchText] = useState("");
+  const { items, searchItems } = useSearch();
 
   useEffect(() => {
-    const loadItem = async () => {
-      const res = await fetchItems();
-      setItem(res);
-    };
-    loadItem();
+    searchItems("");
   }, []);
+
+  const handleSearch = () => {
+    searchItems(searchText);
+  };
+
+
 
   const handleCartPress = async () => {
     try {
@@ -56,6 +59,24 @@ const HomeScreen = () => {
           <TouchableOpacity style={styles.cartIcon} onPress={handleCartPress}>
             <FontAwesome name="shopping-cart" size={24} color="#7C3AED" />
           </TouchableOpacity>
+        </View>
+
+        <View style={styles.searchContainer}>
+          <FontAwesome
+              name="search"
+              size={20}
+              color="#a1a1aa"
+              style={styles.searchIcon}
+              onPress={handleSearch}
+          />
+          <TextInput
+              style={styles.searchInput}
+              placeholder="Search items..."
+              value={searchText}
+              onChangeText={setSearchText}
+              onSubmitEditing={handleSearch}
+              returnKeyType="search"
+          />
         </View>
 
         <ScrollView style={styles.mainContent}>
@@ -155,6 +176,27 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 20,
     fontWeight: "bold",
+  },
+  searchContainer: {
+    position: "relative",
+    marginHorizontal: 16,
+    marginBottom: 8,
+  },
+  searchIcon: {
+    position: "absolute",
+    right: 12,
+    top: "50%",
+    transform: [{ translateY: -10 }],
+    zIndex: 1,
+  },
+  searchInput: {
+    paddingRight: 40,
+    padding: 10,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: "#e5e7eb",
+    backgroundColor: "#f9fafb",
+    fontSize: 16,
   },
 });
 

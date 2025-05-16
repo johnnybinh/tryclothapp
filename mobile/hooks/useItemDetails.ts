@@ -9,7 +9,7 @@ export const useItemDetails = (onQuantityChange?: (newData: any) => void) => {
       const itemId = await AsyncStorage.getItem("selectedItemId");
       if (itemId) {
         const res = await fetch(
-          `http://localhost:8082/item/${JSON.parse(itemId)}`
+          `http://localhost:8888/api/v1/item/${JSON.parse(itemId)}`
         );
         const data = await res.json();
         setItemDetails(data);
