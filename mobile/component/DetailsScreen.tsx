@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import { View, Text, Image, TouchableOpacity, StyleSheet } from "react-native";
 import { FontAwesome } from "@expo/vector-icons";
 import { router } from "expo-router";
@@ -7,7 +7,9 @@ import Toast from "react-native-toast-message";
 import { useItemDetails } from "@/hooks/useItemDetails";
 import HeartButton from "@/component/HeartButton";
 import { useAuth } from "@/hooks/useAuth";
-
+import { GestureHandlerRootView } from "react-native-gesture-handler";
+import BottomSheet, { BottomSheetView } from "@gorhom/bottom-sheet";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 interface ItemDetails {
   itemId: string;
   itemName: string;
@@ -20,6 +22,14 @@ interface ItemDetails {
 const DetailsScreen = () => {
   const [isHeartSelected, setIsHeartSelected] = useState(false);
   const [heartCount, setHeartCount] = useState(910);
+
+  // ref
+  const bottomSheetRef = useRef<BottomSheet>(null);
+
+  //sheet
+  const handleClosePress = () => bottomSheetRef.current?.close();
+  const handleOpenPress = () => bottomSheetRef.current?.expand();
+  const snapPoints = useMemo(() => ["25%", "50%", "90%"], []);
 
   const { itemDetails } = useItemDetails<ItemDetails>(async (data) => {
     const email = await AsyncStorage.getItem("emailAccount");
@@ -130,7 +140,7 @@ const DetailsScreen = () => {
   }
 
   return (
-    <View style={styles.container}>
+    <GestureHandlerRootView style={styles.container}>
       {/* Header */}
       <View style={styles.header}>
         <TouchableOpacity onPress={handleBackButton}>
@@ -173,10 +183,23 @@ const DetailsScreen = () => {
         <Text style={styles.buttonText}>Try Now</Text>
       </TouchableOpacity>
 
-      <TouchableOpacity style={styles.button} onPress={handleAddToCart}>
+      <TouchableOpacity
+        style={styles.buttonSecondary}
+        onPress={handleOpenPress}
+      >
         <Text style={styles.buttonText}>Add to Cart</Text>
       </TouchableOpacity>
-    </View>
+      <BottomSheet
+        ref={bottomSheetRef}
+        enablePanDownToClose={true}
+        index={1}
+        snapPoints={snapPoints}
+      >
+        <BottomSheetView style={styles.contentContainer}>
+          <Text>Awesome 🎉</Text>
+        </BottomSheetView>
+      </BottomSheet>
+    </GestureHandlerRootView>
   );
 };
 
@@ -244,15 +267,33 @@ const styles = StyleSheet.create({
   },
   button: {
     backgroundColor: "#6b21a8",
+    alignItems: "center",
+    justifyContent: "center",
     paddingVertical: 12,
     paddingHorizontal: 32,
     borderRadius: 8,
     marginTop: 16,
+    width: "75%",
+  },
+  buttonSecondary: {
+    backgroundColor: "#ECE8FF",
+    alignItems: "center",
+    justifyContent: "center",
+    paddingVertical: 12,
+    paddingHorizontal: 32,
+    borderRadius: 8,
+    marginTop: 16,
+    width: "75%",
   },
   buttonText: {
     color: "white",
     fontSize: 16,
     fontWeight: "bold",
+  },
+  contentContainer: {
+    flex: 1,
+    padding: 36,
+    alignItems: "center",
   },
 });
 
