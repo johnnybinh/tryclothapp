@@ -5,16 +5,21 @@ import com.tapdoanmlt.backend.dto.response.ApiResponse;
 import com.tapdoanmlt.backend.dto.request.AccountCreationRequest;
 import com.tapdoanmlt.backend.dto.request.AccountUpdateRequest;
 import com.tapdoanmlt.backend.dto.response.AccountResponse;
+import com.tapdoanmlt.backend.dto.response.ItemResponse;
 import com.tapdoanmlt.backend.service.AccountService;
 import jakarta.validation.Valid;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.client.RestTemplate;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @RestController

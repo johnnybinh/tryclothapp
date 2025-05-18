@@ -29,10 +29,9 @@ import java.util.List;
 @EnableWebSecurity
 @EnableMethodSecurity
 public class SecurityConfig {
-
     private final String[] PUBLIC_ENDPOINTS = {"/accounts/registration",
             "/auth/token", "/auth/introspect" , "/auth/logout" , "/auth/refresh",
-            "/accounts/reset-password",
+            "/accounts/reset-password", "/displayItems", "/actuator/**",
     };
 
     @Autowired
