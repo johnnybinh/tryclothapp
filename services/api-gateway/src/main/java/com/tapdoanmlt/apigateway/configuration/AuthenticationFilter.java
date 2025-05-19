@@ -45,6 +45,8 @@ public class AuthenticationFilter implements GlobalFilter, Ordered {
             "/item",
             "/item/.*",
             "/payment/.*",
+            "/tryclothapp/displayItems",
+            "/search",
     };
 
     @Value("${app.api-prefix}")

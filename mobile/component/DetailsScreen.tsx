@@ -1,5 +1,12 @@
-import React, { useState } from "react";
-import { View, Text, Image, TouchableOpacity, StyleSheet } from "react-native";
+import React, { useMemo, useRef, useState } from "react";
+import {
+  View,
+  Text,
+  Image,
+  TouchableOpacity,
+  StyleSheet,
+  TextInput,
+} from "react-native";
 import { FontAwesome } from "@expo/vector-icons";
 import { router } from "expo-router";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -7,7 +14,11 @@ import Toast from "react-native-toast-message";
 import { useItemDetails } from "@/hooks/useItemDetails";
 import HeartButton from "@/component/HeartButton";
 import { useAuth } from "@/hooks/useAuth";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
+import BottomSheet, { BottomSheetView } from "@gorhom/bottom-sheet";
 
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Button } from "@/components/ui/button";
 interface ItemDetails {
   itemId: string;
   itemName: string;
@@ -20,6 +31,15 @@ interface ItemDetails {
 const DetailsScreen = () => {
   const [isHeartSelected, setIsHeartSelected] = useState(false);
   const [heartCount, setHeartCount] = useState(910);
+  const [amount, setAmount] = useState(0);
+
+  // ref
+  const bottomSheetRef = useRef<BottomSheet>(null);
+
+  //sheet
+  const handleClosePress = () => bottomSheetRef.current?.close();
+  const handleOpenPress = () => bottomSheetRef.current?.expand();
+  const snapPoints = useMemo(() => ["30%"], []);
 
   const { itemDetails } = useItemDetails<ItemDetails>(async (data) => {
     const email = await AsyncStorage.getItem("emailAccount");
@@ -55,42 +75,51 @@ const DetailsScreen = () => {
 
   const curUser = useAuth();
 
-  const handleAddToCart = async () => {
-    try {
-      if (!itemDetails) {
-        console.error("Item details are null or undefined.");
-        return;
-      }
+    const handleAddToCart = async () => {
+        try {
+            if (!itemDetails) {
+                console.error("Item details are null or undefined.");
+                return;
+            }
 
-      const existingCart = await AsyncStorage.getItem("cartItems");
-      let cart = existingCart ? JSON.parse(existingCart) : [];
+            const existingCart = await AsyncStorage.getItem("cartItems");
+            let cart = existingCart ? JSON.parse(existingCart) : [];
 
-      const itemIndex = cart.findIndex(
-        (item) => item.itemId === itemDetails.itemId
-      );
-      if (itemIndex !== -1) {
-        cart[itemIndex].quantity += 1;
-      } else {
-        cart.push({
-          itemId: itemDetails.itemId,
-          itemName: itemDetails.itemName,
-          imageUrl: itemDetails.tempUrl?.[0] || "",
-          quantity: 1,
-          price: itemDetails.price || 0,
-        });
-      }
+            const itemIndex = cart.findIndex(
+                (item) => item.itemId === itemDetails.itemId
+            );
+            if (itemIndex !== -1) {
+                cart[itemIndex].quantity += 1;
+                // No toast here
+            } else {
+                if (amount != 0) {
+                    cart.push({
+                        itemId: itemDetails.itemId,
+                        itemName: itemDetails.itemName,
+                        imageUrl: itemDetails.tempUrl?.[0] || "",
+                        quantity: amount,
+                        price: itemDetails.price || 0,
+                    });
+                    Toast.show({
+                        type: "success",
+                        text1: "Added successfully",
+                        text2: "Proceed to cart to checkout or continue shopping",
+                    });
+                    bottomSheetRef?.current?.close();
+                } else {
+                    Toast.show({
+                        type: "error",
+                        text1: "Please enter amount",
+                        text2: "Please enter amount to add to cart",
+                    });
+                }
+            }
 
-      await AsyncStorage.setItem("cartItems", JSON.stringify(cart));
-
-      Toast.show({
-        type: "success",
-        text1: "Added to Cart",
-        text2: "The item has been added to your cart.",
-      });
-    } catch (error) {
-      console.error("Error adding to cart", error);
-    }
-  };
+            await AsyncStorage.setItem("cartItems", JSON.stringify(cart));
+        } catch (error) {
+            console.error("Error adding to cart", error);
+        }
+    };
 
   const handleBackButton = async () => {
     try {
@@ -130,7 +159,7 @@ const DetailsScreen = () => {
   }
 
   return (
-    <View style={styles.container}>
+    <GestureHandlerRootView style={styles.container}>
       {/* Header */}
       <View style={styles.header}>
         <TouchableOpacity onPress={handleBackButton}>
@@ -173,10 +202,142 @@ const DetailsScreen = () => {
         <Text style={styles.buttonText}>Try Now</Text>
       </TouchableOpacity>
 
-      <TouchableOpacity style={styles.button} onPress={handleAddToCart}>
+      <TouchableOpacity
+        style={styles.buttonSecondary}
+        onPress={handleOpenPress}
+      >
         <Text style={styles.buttonText}>Add to Cart</Text>
       </TouchableOpacity>
-    </View>
+      <BottomSheet
+        ref={bottomSheetRef}
+        enablePanDownToClose={true}
+        index={-1}
+        snapPoints={snapPoints}
+      >
+        <BottomSheetView style={styles.contentContainer}>
+          <Text style={{ fontSize: 18, fontWeight: "bold" }}>Add To Cart</Text>
+          <View
+            style={{
+              flex: 1,
+              gap: 12,
+              flexDirection: "row",
+
+              alignItems: "center",
+            }}
+          >
+            <Text
+              style={{
+                width: "50%",
+                textAlign: "center",
+                fontWeight: "600",
+                fontSize: 18,
+              }}
+            >
+              Amount
+            </Text>
+            <View
+              style={{
+                width: "50%",
+                flex: 1,
+                flexDirection: "row",
+              }}
+            >
+              <TouchableOpacity
+                style={{
+                  backgroundColor: "#6b21a8",
+                  height: 32,
+                  maxWidth: "20%",
+                  flex: 1,
+                  justifyContent: "center",
+                  borderTopLeftRadius: 5,
+                  borderBottomLeftRadius: 5,
+                  borderTopRightRadius: 0,
+                  borderBottomRightRadius: 0,
+                }}
+                onPress={() => setAmount(amount - 1)}
+              >
+                <Text
+                  style={{
+                    textAlign: "center",
+                    fontSize: 18,
+                    fontWeight: "600",
+                    color: "white",
+                  }}
+                >
+                  -
+                </Text>
+              </TouchableOpacity>
+              <TextInput
+                placeholder="son"
+                keyboardType="number-pad"
+                style={{
+                  height: 32,
+                  borderRadius: 5,
+                  borderTopWidth: 1,
+                  borderBottomWidth: 1,
+                  paddingHorizontal: 10,
+                  textAlign: "center",
+                  maxWidth: 36,
+                }}
+                value={amount.toString()}
+              />
+              <TouchableOpacity
+                style={{
+                  backgroundColor: "#6b21a8",
+                  height: 32,
+                  maxWidth: "20%",
+                  flex: 1,
+                  justifyContent: "center",
+                  borderTopLeftRadius: 0,
+                  borderBottomLeftRadius: 0,
+                  borderTopRightRadius: 5,
+                  borderBottomRightRadius: 5,
+                }}
+                onPress={() => {
+                  setAmount(prev => Math.max(prev + 1, 0));
+                }}
+              >
+                <Text
+                  style={{
+                    textAlign: "center",
+                    fontSize: 18,
+                    fontWeight: "600",
+                    color: "white",
+                  }}
+                >
+                  +
+                </Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+          <TouchableOpacity
+            style={{
+              width: "75%",
+              maxHeight: 48,
+              backgroundColor: "#6b21a8",
+              flex: 1,
+
+              justifyContent: "center",
+              borderRadius: 10,
+              marginBottom: 20,
+            }}
+            onPress={handleAddToCart}
+          >
+            <Text
+              style={{
+                textAlign: "center",
+                color: "white",
+                fontSize: 18,
+                fontWeight: "600",
+              }}
+            >
+              Add to cart
+            </Text>
+          </TouchableOpacity>
+        </BottomSheetView>
+      </BottomSheet>
+      <Toast />
+    </GestureHandlerRootView>
   );
 };
 
@@ -244,15 +405,33 @@ const styles = StyleSheet.create({
   },
   button: {
     backgroundColor: "#6b21a8",
+    alignItems: "center",
+    justifyContent: "center",
     paddingVertical: 12,
     paddingHorizontal: 32,
     borderRadius: 8,
     marginTop: 16,
+    width: "75%",
+  },
+  buttonSecondary: {
+    backgroundColor: "#ECE8FF",
+    alignItems: "center",
+    justifyContent: "center",
+    paddingVertical: 12,
+    paddingHorizontal: 32,
+    borderRadius: 8,
+    marginTop: 16,
+    width: "75%",
   },
   buttonText: {
     color: "white",
     fontSize: 16,
     fontWeight: "bold",
+  },
+  contentContainer: {
+    flex: 1,
+    gap: 12,
+    alignItems: "center",
   },
 });
 

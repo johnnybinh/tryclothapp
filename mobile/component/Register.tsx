@@ -161,9 +161,9 @@ const RegisterScreen = () => {
           <Text style={styles.errorText}>{errorMessages.username}</Text>
         ) : null}
 
-        <View style={styles.inputContainer}>
+        <View style={styles.inputContainerPassword}>
           <TextInput
-            style={styles.input}
+            style={styles.inputPassword}
             placeholder="Password"
             secureTextEntry={!isPasswordVisible}
             value={password}
@@ -175,7 +175,11 @@ const RegisterScreen = () => {
           >
             <FontAwesome
               name={isPasswordVisible ? "eye" : "eye-slash"}
-              size={20}
+              size={24}
+              style={{
+                justifyContent: "center",
+                alignItems: "center",
+              }}
               color="#6b7280"
             />
           </TouchableOpacity>
@@ -301,6 +305,11 @@ const styles = StyleSheet.create({
     width: "100%",
     marginBottom: 16,
   },
+  inputContainerPassword: {
+    position: "relative",
+    width: "100%",
+    marginBottom: 16,
+  },
   input: {
     height: 40,
     borderColor: "#e5e7eb",
@@ -311,13 +320,28 @@ const styles = StyleSheet.create({
     backgroundColor: "#f9fafb",
     marginBottom: 16,
   },
+  inputPassword: {
+    height: 40,
+    width: "80%",
+    borderColor: "#e5e7eb",
+    borderWidth: 1,
+    borderRadius: 5,
+    borderRightWidth: 0,
+    paddingHorizontal: 10,
+    paddingRight: 40,
+    backgroundColor: "#f9fafb",
+    marginBottom: 16,
+  },
   eyeIcon: {
     position: "absolute",
     right: 10,
-    top: "50%",
-    transform: [{ translateY: -12 }],
-    height: 24,
-    width: 24,
+    backgroundColor: "#f9fafb",
+    height: 40,
+    width: "20%",
+    borderWidth: 1,
+    borderRadius: 5,
+    borderLeftWidth: 0,
+    borderColor: "#e5e7eb",
     justifyContent: "center",
     alignItems: "center",
   },

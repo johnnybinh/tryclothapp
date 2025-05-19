@@ -1,15 +1,20 @@
 import React from "react";
 import { View, Text, Image, TouchableOpacity, StyleSheet } from "react-native";
 import { Link, router } from "expo-router";
+import { useHomeBtn } from "@/hooks/useHomeBtn";
 
 const Welcome = () => {
-  function handleGetStarted() {
-    router.push("/(tabs)/home/home_screen");
-  }
+  const { handleHomeBtn } = useHomeBtn();
+
+  const handleGetStarted = async () => {
+    await handleHomeBtn();
+  };
 
   function handleSignIn() {
     router.push("/(tabs)/auth/login");
   }
+
+
 
   return (
     <View style={styles.container}>
@@ -23,12 +28,10 @@ const Welcome = () => {
       <Text style={styles.subtitle}>Put on any clothing item and see!</Text>
 
       <TouchableOpacity
-        style={styles.getStartedButton}
-        onPress={handleGetStarted}
+          style={styles.getStartedButton}
+            onPress={handleGetStarted}
       >
-        <Link href={"/(tabs)/home/home_screen"}>
-          <Text style={styles.getStartedButtonText}>Get Started</Text>
-        </Link>
+        <Text style={styles.getStartedButtonText}>Get Started</Text>
       </TouchableOpacity>
 
       <TouchableOpacity style={styles.signInButton} onPress={handleSignIn}>

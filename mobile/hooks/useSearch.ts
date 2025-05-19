@@ -8,7 +8,7 @@ export const useSearch = () => {
     const searchItems = async (query: string) => {
         setLoading(true);
         try {
-            const res = await fetch(`http://localhost:8086/search?query=${encodeURIComponent(query)}`);
+            const res = await fetch(`http://localhost:8888/api/v1/search?query=${encodeURIComponent(query)}`);
             if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
             const data = await res.json();
             setItems(data);
