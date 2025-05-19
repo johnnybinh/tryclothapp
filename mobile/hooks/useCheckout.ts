@@ -1,5 +1,6 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import {Linking} from "react-native";
+import { Linking } from "react-native";
+import { router } from 'expo-router';
 
 export const checkout = async () => {
     try {
@@ -34,9 +35,9 @@ export const checkout = async () => {
         const result = await response.json();
 
         if (result.sessionUrl) {
-            Linking.openURL(result.sessionUrl).catch((err) =>
-                console.error("Failed to open URL:", err)
-            );
+            await AsyncStorage.setItem("checkoutInProgress", "true");
+
+            router.push(`/PaymentWebview?url=${encodeURIComponent(result.sessionUrl)}`);
         } else {
             console.warn("No session URL returned from the server.");
         }

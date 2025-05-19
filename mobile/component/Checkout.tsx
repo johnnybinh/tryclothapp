@@ -71,9 +71,9 @@ const Checkout = () => {
         );
     };
 
-    const backToHome = () => {
-        router.back();
-    };
+    // const backToHome = () => {
+    //     router.back();
+    // };
 
     const totalPrice = items
         .filter(item => item.selected)
@@ -85,7 +85,7 @@ const Checkout = () => {
 
             {/* Header */}
             <View style={styles.header}>
-                <TouchableOpacity style={styles.backButton} onPress={backToHome}>
+                <TouchableOpacity style={styles.backButton} onPress={() => router.back()}>
                     <Ionicons name="arrow-back" size={24} color="black" />
                 </TouchableOpacity>
                 <Text style={styles.headerTitle}>Checkout</Text>

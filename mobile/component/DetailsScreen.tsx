@@ -93,12 +93,13 @@ const DetailsScreen = () => {
 
   const curUser = useAuth();
 
-  const handleAddToCart = async () => {
-    try {
-      if (!itemDetails) {
-        console.error("Item details are null or undefined.");
-        return;
-      }
+    const handleAddToCart = async () => {
+        try {
+            if (!itemDetails) {
+                console.error("Item details are null or undefined.");
+                return;
+            }
+
 
       const existingCart = await AsyncStorage.getItem("cartItems");
       let cart = existingCart ? JSON.parse(existingCart) : [];
@@ -133,17 +134,7 @@ const DetailsScreen = () => {
         }
       }
 
-      await AsyncStorage.setItem("cartItems", JSON.stringify(cart));
 
-      // Toast.show({
-      //   type: "success",
-      //   text1: "Added to Cart",
-      //   text2: "The item has been added to your cart.",
-      // });
-    } catch (error) {
-      console.error("Error adding to cart", error);
-    }
-  };
 
   const handleBackButton = async () => {
     try {
@@ -283,7 +274,7 @@ const DetailsScreen = () => {
                   borderTopRightRadius: 0,
                   borderBottomRightRadius: 0,
                 }}
-                onPress={() => setAmount(amount + 1)}
+                onPress={() => setAmount(amount - 1)}
               >
                 <Text
                   style={{
@@ -293,7 +284,7 @@ const DetailsScreen = () => {
                     color: "white",
                   }}
                 >
-                  +
+                  -
                 </Text>
               </TouchableOpacity>
               <TextInput
@@ -323,6 +314,9 @@ const DetailsScreen = () => {
                   borderTopRightRadius: 5,
                   borderBottomRightRadius: 5,
                 }}
+                onPress={() => {
+                  setAmount(prev => Math.max(prev + 1, 0));
+                }}
               >
                 <Text
                   style={{
@@ -331,14 +325,8 @@ const DetailsScreen = () => {
                     fontWeight: "600",
                     color: "white",
                   }}
-                  onPress={() => {
-                    setAmount(amount - 1);
-                    if (amount <= 0) {
-                      setAmount(0);
-                    }
-                  }}
                 >
-                  -
+                  +
                 </Text>
               </TouchableOpacity>
             </View>
