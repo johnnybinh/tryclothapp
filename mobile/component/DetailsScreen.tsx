@@ -93,13 +93,12 @@ const DetailsScreen = () => {
 
   const curUser = useAuth();
 
-    const handleAddToCart = async () => {
-        try {
-            if (!itemDetails) {
-                console.error("Item details are null or undefined.");
-                return;
-            }
-
+  const handleAddToCart = async () => {
+    try {
+      if (!itemDetails) {
+        console.error("Item details are null or undefined.");
+        return;
+      }
 
       const existingCart = await AsyncStorage.getItem("cartItems");
       let cart = existingCart ? JSON.parse(existingCart) : [];
@@ -120,8 +119,8 @@ const DetailsScreen = () => {
           });
           Toast.show({
             type: "success",
-            text1: "Added susscesfully",
-            text2: "Procceed to cart to checkout or continue shopping",
+            text1: "Added successfully",
+            text2: "Proceed to cart to checkout or continue shopping",
           });
           bottomSheetRef?.current?.close();
         } else {
@@ -129,12 +128,14 @@ const DetailsScreen = () => {
             type: "error",
             text1: "what the fuck bro",
             text2:
-              "there are 2 possability for this. You must be broke or high, or both",
+              "there are 2 possibilities for this. You must be broke or high, or both",
           });
         }
       }
-
-
+    } catch (error) {
+      console.error("Error adding to cart", error);
+    }
+  };
 
   const handleBackButton = async () => {
     try {
@@ -315,7 +316,7 @@ const DetailsScreen = () => {
                   borderBottomRightRadius: 5,
                 }}
                 onPress={() => {
-                  setAmount(prev => Math.max(prev + 1, 0));
+                  setAmount((prev) => Math.max(prev + 1, 0));
                 }}
               >
                 <Text
