@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from "react";
+import React, { useCallback, useMemo, useRef, useState } from "react";
 import {
   View,
   Text,
@@ -15,7 +15,10 @@ import { useItemDetails } from "@/hooks/useItemDetails";
 import HeartButton from "@/component/HeartButton";
 import { useAuth } from "@/hooks/useAuth";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
-import BottomSheet, { BottomSheetView } from "@gorhom/bottom-sheet";
+import BottomSheet, {
+  BottomSheetBackdrop,
+  BottomSheetView,
+} from "@gorhom/bottom-sheet";
 
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Button } from "@/components/ui/button";
@@ -39,17 +42,33 @@ const DetailsScreen = () => {
   //sheet
   const handleClosePress = () => bottomSheetRef.current?.close();
   const handleOpenPress = () => bottomSheetRef.current?.expand();
-  const snapPoints = useMemo(() => ["30%"], []);
+  const snapPoints = useMemo(() => ["25%"], []);
+  const renderBackdrop = useCallback(
+    (props: any) => (
+      <BottomSheetBackdrop
+        animatedIndex={props.animatedIndex}
+        animatedPosition={props.animatedPosition}
+        appearsOnIndex={0}
+        disappearsOnIndex={-1}
+      />
+    ),
+    []
+  );
 
   const { itemDetails } = useItemDetails<ItemDetails>(async (data) => {
-    const email = await AsyncStorage.getItem("emailAccount");
-    const id = await AsyncStorage.getItem("id");
-    const emailData = { to: { email } };
-    await fetch(`http://localhost:8888/api/v1/notification/email/send/${id}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(emailData),
-    });
+    // const email = await AsyncStorage.getItem("emailAccount");
+    // const id = await AsyncStorage.getItem("id");
+    // const emailData = { to: { email } };
+    // await fetch(`http://localhost:8888/api/v1/notification/email/send/${id}`, {
+    //   method: "POST",
+    //   headers: { "Content-Type": "application/json" },
+    //   body: JSON.stringify(emailData),
+    // });
+    /*This is one of those stupid legacy code that when remove, everything turn to shit
+      Fuck you
+      who the fuck do that
+      it like a bomb that will fucking explode when being defused
+    */
   });
 
   const toggleHeart = () => {
@@ -58,8 +77,7 @@ const DetailsScreen = () => {
   };
 
   const handleTryNow = async () => {
-    if (itemDetails?.imageUrl) {
-      await AsyncStorage.setItem("selectedCloth", itemDetails.itemName);
+    if (itemDetails) {
       router.push("/(tabs)/home/camera");
     }
   };
@@ -75,51 +93,49 @@ const DetailsScreen = () => {
 
   const curUser = useAuth();
 
-    const handleAddToCart = async () => {
-        try {
-            if (!itemDetails) {
-                console.error("Item details are null or undefined.");
-                return;
-            }
+  const handleAddToCart = async () => {
+    try {
+      if (!itemDetails) {
+        console.error("Item details are null or undefined.");
+        return;
+      }
 
-            const existingCart = await AsyncStorage.getItem("cartItems");
-            let cart = existingCart ? JSON.parse(existingCart) : [];
+      const existingCart = await AsyncStorage.getItem("cartItems");
+      let cart = existingCart ? JSON.parse(existingCart) : [];
 
-            const itemIndex = cart.findIndex(
-                (item) => item.itemId === itemDetails.itemId
-            );
-            if (itemIndex !== -1) {
-                cart[itemIndex].quantity += 1;
-                // No toast here
-            } else {
-                if (amount != 0) {
-                    cart.push({
-                        itemId: itemDetails.itemId,
-                        itemName: itemDetails.itemName,
-                        imageUrl: itemDetails.tempUrl?.[0] || "",
-                        quantity: amount,
-                        price: itemDetails.price || 0,
-                    });
-                    Toast.show({
-                        type: "success",
-                        text1: "Added successfully",
-                        text2: "Proceed to cart to checkout or continue shopping",
-                    });
-                    bottomSheetRef?.current?.close();
-                } else {
-                    Toast.show({
-                        type: "error",
-                        text1: "Please enter amount",
-                        text2: "Please enter amount to add to cart",
-                    });
-                }
-            }
-
-            await AsyncStorage.setItem("cartItems", JSON.stringify(cart));
-        } catch (error) {
-            console.error("Error adding to cart", error);
+      const itemIndex = cart.findIndex(
+        (item) => item.itemId === itemDetails.itemId
+      );
+      if (itemIndex !== -1) {
+        cart[itemIndex].quantity += 1;
+      } else {
+        if (amount != 0) {
+          cart.push({
+            itemId: itemDetails.itemId,
+            itemName: itemDetails.itemName,
+            imageUrl: itemDetails.tempUrl?.[0] || "",
+            quantity: amount,
+            price: itemDetails.price || 0,
+          });
+          Toast.show({
+            type: "success",
+            text1: "Added successfully",
+            text2: "Proceed to cart to checkout or continue shopping",
+          });
+          bottomSheetRef?.current?.close();
+        } else {
+          Toast.show({
+            type: "error",
+            text1: "what the fuck bro",
+            text2:
+              "there are 2 possibilities for this. You must be broke or high, or both",
+          });
         }
-    };
+      }
+    } catch (error) {
+      console.error("Error adding to cart", error);
+    }
+  };
 
   const handleBackButton = async () => {
     try {
@@ -192,7 +208,7 @@ const DetailsScreen = () => {
             </Text>
           </TouchableOpacity>
         ) : (
-          <Text>son</Text>
+          <></>
         )}
       </View>
 
@@ -206,22 +222,25 @@ const DetailsScreen = () => {
         style={styles.buttonSecondary}
         onPress={handleOpenPress}
       >
-        <Text style={styles.buttonText}>Add to Cart</Text>
+        <Text style={{ color: "#7E49FF", fontWeight: "bold", fontSize: 18 }}>
+          Add to Cart
+        </Text>
       </TouchableOpacity>
       <BottomSheet
         ref={bottomSheetRef}
         enablePanDownToClose={true}
         index={-1}
         snapPoints={snapPoints}
+        backdropComponent={renderBackdrop}
       >
         <BottomSheetView style={styles.contentContainer}>
           <Text style={{ fontSize: 18, fontWeight: "bold" }}>Add To Cart</Text>
           <View
             style={{
               flex: 1,
-              gap: 12,
-              flexDirection: "row",
 
+              flexDirection: "row",
+              width: "100%",
               alignItems: "center",
             }}
           >
@@ -240,6 +259,8 @@ const DetailsScreen = () => {
                 width: "50%",
                 flex: 1,
                 flexDirection: "row",
+
+                justifyContent: "center",
               }}
             >
               <TouchableOpacity
@@ -274,6 +295,7 @@ const DetailsScreen = () => {
                   height: 32,
                   borderRadius: 5,
                   borderTopWidth: 1,
+                  borderColor: "#e5e7eb",
                   borderBottomWidth: 1,
                   paddingHorizontal: 10,
                   textAlign: "center",
@@ -294,7 +316,7 @@ const DetailsScreen = () => {
                   borderBottomRightRadius: 5,
                 }}
                 onPress={() => {
-                  setAmount(prev => Math.max(prev + 1, 0));
+                  setAmount((prev) => Math.max(prev + 1, 0));
                 }}
               >
                 <Text
@@ -316,13 +338,24 @@ const DetailsScreen = () => {
               maxHeight: 48,
               backgroundColor: "#6b21a8",
               flex: 1,
-
+              alignItems: "center",
+              flexDirection: "row",
+              gap: "12",
               justifyContent: "center",
               borderRadius: 10,
               marginBottom: 20,
             }}
             onPress={handleAddToCart}
           >
+            <FontAwesome
+              name="shopping-cart"
+              size={24}
+              style={{
+                justifyContent: "center",
+                alignItems: "center",
+              }}
+              color="white"
+            />
             <Text
               style={{
                 textAlign: "center",
