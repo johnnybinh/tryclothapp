@@ -41,6 +41,7 @@ const styles = StyleSheet.create({
   },
   scroll: {
     marginBottom: 24,
+    padding: 10,
   },
 });
 

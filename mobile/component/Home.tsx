@@ -6,7 +6,7 @@ import {
   TouchableOpacity,
   StyleSheet,
   Dimensions,
-  TextInput
+  TextInput,
 } from "react-native";
 import { FontAwesome } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -28,18 +28,19 @@ const HomeScreen = () => {
     searchItems(searchText);
   };
 
-
-
   const handleCartPress = async () => {
     try {
       const token = await AsyncStorage.getItem("token");
       if (!token) return router.push("/(tabs)/auth/login");
 
-      const response = await fetch("http://localhost:8888/api/v1/tryclothapp/auth/introspect", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ token }),
-      });
+      const response = await fetch(
+        "http://localhost:8888/api/v1/tryclothapp/auth/introspect",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ token }),
+        }
+      );
 
       const data = await response.json();
       if (response.ok && data.result.valid) {
@@ -53,46 +54,39 @@ const HomeScreen = () => {
   };
 
   return (
-      <View style={styles.container}>
-        <View style={styles.header}>
-          <Text style={styles.headerTitle}>Home</Text>
-          <TouchableOpacity style={styles.cartIcon} onPress={handleCartPress}>
-            <FontAwesome name="shopping-cart" size={24} color="#7C3AED" />
-          </TouchableOpacity>
-        </View>
-
-        <View style={styles.searchContainer}>
-          <FontAwesome
-              name="search"
-              size={20}
-              color="#a1a1aa"
-              style={styles.searchIcon}
-              onPress={handleSearch}
-          />
-          <TextInput
-              style={styles.searchInput}
-              placeholder="Search items..."
-              value={searchText}
-              onChangeText={setSearchText}
-              onSubmitEditing={handleSearch}
-              returnKeyType="search"
-          />
-        </View>
-
-        <ScrollView style={styles.mainContent}>
-          <ProductSection
-              title="Featured"
-              items={items.slice(12, 24)}
-          />
-          <ProductSection
-              title="You Might Like"
-              items={items.slice(0, 12)}
-          />
-        </ScrollView>
+    <View style={styles.container}>
+      <View style={styles.header}>
+        <Text style={styles.headerTitle}>Home</Text>
+        <TouchableOpacity style={styles.cartIcon} onPress={handleCartPress}>
+          <FontAwesome name="shopping-cart" size={24} color="#7C3AED" />
+        </TouchableOpacity>
       </View>
+
+      <View style={styles.searchContainer}>
+        <FontAwesome
+          name="search"
+          size={20}
+          color="#a1a1aa"
+          style={styles.searchIcon}
+          onPress={handleSearch}
+        />
+        <TextInput
+          style={styles.searchInput}
+          placeholder="Search items..."
+          value={searchText}
+          onChangeText={setSearchText}
+          onSubmitEditing={handleSearch}
+          returnKeyType="search"
+        />
+      </View>
+
+      <ScrollView style={styles.mainContent}>
+        <ProductSection title="Featured" items={items.slice(12, 24)} />
+        <ProductSection title="You Might Son" items={items.slice(0, 12)} />
+      </ScrollView>
+    </View>
   );
 };
-
 
 const styles = StyleSheet.create({
   container: {
