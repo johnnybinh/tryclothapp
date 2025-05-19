@@ -75,56 +75,51 @@ const DetailsScreen = () => {
 
   const curUser = useAuth();
 
-  const handleAddToCart = async () => {
-    try {
-      if (!itemDetails) {
-        console.error("Item details are null or undefined.");
-        return;
-      }
+    const handleAddToCart = async () => {
+        try {
+            if (!itemDetails) {
+                console.error("Item details are null or undefined.");
+                return;
+            }
 
-      const existingCart = await AsyncStorage.getItem("cartItems");
-      let cart = existingCart ? JSON.parse(existingCart) : [];
+            const existingCart = await AsyncStorage.getItem("cartItems");
+            let cart = existingCart ? JSON.parse(existingCart) : [];
 
-      const itemIndex = cart.findIndex(
-        (item) => item.itemId === itemDetails.itemId
-      );
-      if (itemIndex !== -1) {
-        cart[itemIndex].quantity += 1;
-      } else {
-        if (amount != 0) {
-          cart.push({
-            itemId: itemDetails.itemId,
-            itemName: itemDetails.itemName,
-            imageUrl: itemDetails.tempUrl?.[0] || "",
-            quantity: amount,
-            price: itemDetails.price || 0,
-          });
-          Toast.show({
-            type: "success",
-            text1: "Added susscesfully",
-            text2: "Procceed to cart to checkout or continue shopping",
-          });
-          bottomSheetRef?.current?.close();
-        } else {
-          Toast.show({
-            type: "error",
-            text1: "what the fuck bro",
-            text2: "are you high?",
-          });
+            const itemIndex = cart.findIndex(
+                (item) => item.itemId === itemDetails.itemId
+            );
+            if (itemIndex !== -1) {
+                cart[itemIndex].quantity += 1;
+                // No toast here
+            } else {
+                if (amount != 0) {
+                    cart.push({
+                        itemId: itemDetails.itemId,
+                        itemName: itemDetails.itemName,
+                        imageUrl: itemDetails.tempUrl?.[0] || "",
+                        quantity: amount,
+                        price: itemDetails.price || 0,
+                    });
+                    Toast.show({
+                        type: "success",
+                        text1: "Added successfully",
+                        text2: "Proceed to cart to checkout or continue shopping",
+                    });
+                    bottomSheetRef?.current?.close();
+                } else {
+                    Toast.show({
+                        type: "error",
+                        text1: "Please enter amount",
+                        text2: "Please enter amount to add to cart",
+                    });
+                }
+            }
+
+            await AsyncStorage.setItem("cartItems", JSON.stringify(cart));
+        } catch (error) {
+            console.error("Error adding to cart", error);
         }
-      }
-
-      await AsyncStorage.setItem("cartItems", JSON.stringify(cart));
-
-      // Toast.show({
-      //   type: "success",
-      //   text1: "Added to Cart",
-      //   text2: "The item has been added to your cart.",
-      // });
-    } catch (error) {
-      console.error("Error adding to cart", error);
-    }
-  };
+    };
 
   const handleBackButton = async () => {
     try {
@@ -259,7 +254,7 @@ const DetailsScreen = () => {
                   borderTopRightRadius: 0,
                   borderBottomRightRadius: 0,
                 }}
-                onPress={() => setAmount(amount + 1)}
+                onPress={() => setAmount(amount - 1)}
               >
                 <Text
                   style={{
@@ -269,7 +264,7 @@ const DetailsScreen = () => {
                     color: "white",
                   }}
                 >
-                  +
+                  -
                 </Text>
               </TouchableOpacity>
               <TextInput
@@ -298,6 +293,9 @@ const DetailsScreen = () => {
                   borderTopRightRadius: 5,
                   borderBottomRightRadius: 5,
                 }}
+                onPress={() => {
+                  setAmount(prev => Math.max(prev + 1, 0));
+                }}
               >
                 <Text
                   style={{
@@ -306,14 +304,8 @@ const DetailsScreen = () => {
                     fontWeight: "600",
                     color: "white",
                   }}
-                  onPress={() => {
-                    setAmount(amount - 1);
-                    if (amount <= 0) {
-                      setAmount(0);
-                    }
-                  }}
                 >
-                  -
+                  +
                 </Text>
               </TouchableOpacity>
             </View>
