@@ -99,22 +99,28 @@ const DetailsScreen = () => {
             quantity: amount,
             price: itemDetails.price || 0,
           });
-          router.push("/checkout");
+          Toast.show({
+            type: "success",
+            text1: "Added susscesfully",
+            text2: "Procceed to cart to checkout or continue shopping",
+          });
+          bottomSheetRef?.current?.close();
         } else {
           Toast.show({
             type: "error",
             text1: "what the fuck bro",
+            text2: "are you high?",
           });
         }
       }
 
       await AsyncStorage.setItem("cartItems", JSON.stringify(cart));
 
-      Toast.show({
-        type: "success",
-        text1: "Added to Cart",
-        text2: "The item has been added to your cart.",
-      });
+      // Toast.show({
+      //   type: "success",
+      //   text1: "Added to Cart",
+      //   text2: "The item has been added to your cart.",
+      // });
     } catch (error) {
       console.error("Error adding to cart", error);
     }
@@ -338,6 +344,7 @@ const DetailsScreen = () => {
           </TouchableOpacity>
         </BottomSheetView>
       </BottomSheet>
+      <Toast />
     </GestureHandlerRootView>
   );
 };
