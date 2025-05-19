@@ -1,22 +1,25 @@
 import React, { useEffect } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import Welcome from "@/component/Welcome";
-import {CartProvider} from "@/component/CartContext";
+import { CartProvider } from "@/component/CartContext";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 
 const App = () => {
-    useEffect(() => {
-        const resetAsyncStorage = async () => {
-            await AsyncStorage.clear();
-        };
+  useEffect(() => {
+    const resetAsyncStorage = async () => {
+      await AsyncStorage.clear();
+    };
 
-        resetAsyncStorage();
-    }, []);
+    resetAsyncStorage();
+  }, []);
 
-    return (
-        <CartProvider>
-            <Welcome />
-        </CartProvider>
-    );
+  return (
+    <CartProvider>
+      <GestureHandlerRootView>
+        <Welcome />
+      </GestureHandlerRootView>
+    </CartProvider>
+  );
 };
 
 export default App;
