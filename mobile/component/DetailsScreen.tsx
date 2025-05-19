@@ -1,5 +1,12 @@
 import React, { useMemo, useRef, useState } from "react";
-import { View, Text, Image, TouchableOpacity, StyleSheet } from "react-native";
+import {
+  View,
+  Text,
+  Image,
+  TouchableOpacity,
+  StyleSheet,
+  TextInput,
+} from "react-native";
 import { FontAwesome } from "@expo/vector-icons";
 import { router } from "expo-router";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -9,7 +16,9 @@ import HeartButton from "@/component/HeartButton";
 import { useAuth } from "@/hooks/useAuth";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import BottomSheet, { BottomSheetView } from "@gorhom/bottom-sheet";
+
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Button } from "@/components/ui/button";
 interface ItemDetails {
   itemId: string;
   itemName: string;
@@ -22,6 +31,7 @@ interface ItemDetails {
 const DetailsScreen = () => {
   const [isHeartSelected, setIsHeartSelected] = useState(false);
   const [heartCount, setHeartCount] = useState(910);
+  const [amount, setAmount] = useState(0);
 
   // ref
   const bottomSheetRef = useRef<BottomSheet>(null);
@@ -29,7 +39,7 @@ const DetailsScreen = () => {
   //sheet
   const handleClosePress = () => bottomSheetRef.current?.close();
   const handleOpenPress = () => bottomSheetRef.current?.expand();
-  const snapPoints = useMemo(() => ["25%", "50%", "90%"], []);
+  const snapPoints = useMemo(() => ["30%"], []);
 
   const { itemDetails } = useItemDetails<ItemDetails>(async (data) => {
     const email = await AsyncStorage.getItem("emailAccount");
@@ -81,13 +91,21 @@ const DetailsScreen = () => {
       if (itemIndex !== -1) {
         cart[itemIndex].quantity += 1;
       } else {
-        cart.push({
-          itemId: itemDetails.itemId,
-          itemName: itemDetails.itemName,
-          imageUrl: itemDetails.tempUrl?.[0] || "",
-          quantity: 1,
-          price: itemDetails.price || 0,
-        });
+        if (amount != 0) {
+          cart.push({
+            itemId: itemDetails.itemId,
+            itemName: itemDetails.itemName,
+            imageUrl: itemDetails.tempUrl?.[0] || "",
+            quantity: amount,
+            price: itemDetails.price || 0,
+          });
+          router.push("/checkout");
+        } else {
+          Toast.show({
+            type: "error",
+            text1: "what the fuck bro",
+          });
+        }
       }
 
       await AsyncStorage.setItem("cartItems", JSON.stringify(cart));
@@ -192,11 +210,132 @@ const DetailsScreen = () => {
       <BottomSheet
         ref={bottomSheetRef}
         enablePanDownToClose={true}
-        index={1}
+        index={-1}
         snapPoints={snapPoints}
       >
         <BottomSheetView style={styles.contentContainer}>
-          <Text>Awesome 🎉</Text>
+          <Text style={{ fontSize: 18, fontWeight: "bold" }}>Add To Cart</Text>
+          <View
+            style={{
+              flex: 1,
+              gap: 12,
+              flexDirection: "row",
+
+              alignItems: "center",
+            }}
+          >
+            <Text
+              style={{
+                width: "50%",
+                textAlign: "center",
+                fontWeight: "600",
+                fontSize: 18,
+              }}
+            >
+              Amount
+            </Text>
+            <View
+              style={{
+                width: "50%",
+                flex: 1,
+                flexDirection: "row",
+              }}
+            >
+              <TouchableOpacity
+                style={{
+                  backgroundColor: "#6b21a8",
+                  height: 32,
+                  maxWidth: "20%",
+                  flex: 1,
+                  justifyContent: "center",
+                  borderTopLeftRadius: 5,
+                  borderBottomLeftRadius: 5,
+                  borderTopRightRadius: 0,
+                  borderBottomRightRadius: 0,
+                }}
+                onPress={() => setAmount(amount + 1)}
+              >
+                <Text
+                  style={{
+                    textAlign: "center",
+                    fontSize: 18,
+                    fontWeight: "600",
+                    color: "white",
+                  }}
+                >
+                  +
+                </Text>
+              </TouchableOpacity>
+              <TextInput
+                placeholder="son"
+                keyboardType="number-pad"
+                style={{
+                  height: 32,
+                  borderRadius: 5,
+                  borderTopWidth: 1,
+                  borderBottomWidth: 1,
+                  paddingHorizontal: 10,
+                  textAlign: "center",
+                  maxWidth: 36,
+                }}
+                value={amount.toString()}
+              />
+              <TouchableOpacity
+                style={{
+                  backgroundColor: "#6b21a8",
+                  height: 32,
+                  maxWidth: "20%",
+                  flex: 1,
+                  justifyContent: "center",
+                  borderTopLeftRadius: 0,
+                  borderBottomLeftRadius: 0,
+                  borderTopRightRadius: 5,
+                  borderBottomRightRadius: 5,
+                }}
+              >
+                <Text
+                  style={{
+                    textAlign: "center",
+                    fontSize: 18,
+                    fontWeight: "600",
+                    color: "white",
+                  }}
+                  onPress={() => {
+                    setAmount(amount - 1);
+                    if (amount <= 0) {
+                      setAmount(0);
+                    }
+                  }}
+                >
+                  -
+                </Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+          <TouchableOpacity
+            style={{
+              width: "75%",
+              maxHeight: 48,
+              backgroundColor: "#6b21a8",
+              flex: 1,
+
+              justifyContent: "center",
+              borderRadius: 10,
+              marginBottom: 20,
+            }}
+            onPress={handleAddToCart}
+          >
+            <Text
+              style={{
+                textAlign: "center",
+                color: "white",
+                fontSize: 18,
+                fontWeight: "600",
+              }}
+            >
+              Add to cart
+            </Text>
+          </TouchableOpacity>
         </BottomSheetView>
       </BottomSheet>
     </GestureHandlerRootView>
@@ -292,7 +431,7 @@ const styles = StyleSheet.create({
   },
   contentContainer: {
     flex: 1,
-    padding: 36,
+    gap: 12,
     alignItems: "center",
   },
 });
