@@ -21,20 +21,21 @@ const HomeScreen = () => {
   const { items, searchItems } = useSearch();
 
   useEffect(() => {
-    searchItems("");
+    const res = searchItems("");
+    console.log(res);
   }, []);
 
   const handleSearch = () => {
     searchItems(searchText);
   };
-
+  const url = process.env.BACKEND_PATH;
   const handleCartPress = async () => {
     try {
       const token = await AsyncStorage.getItem("token");
       if (!token) return router.push("/(tabs)/auth/login");
-
+      const url = process.env.BACKEND_PATH;
       const response = await fetch(
-        "http://localhost:8888/api/v1/tryclothapp/auth/introspect",
+        `${url}/api/v1/tryclothapp/auth/introspect`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },

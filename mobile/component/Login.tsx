@@ -22,9 +22,10 @@ const LoginScreen = () => {
   const [password, setPassword] = useState("");
 
   const handleSubmit = async () => {
+    const url = process.env.EXPO_PUBLIC_BACKEND_PATH;
     try {
       const response = await fetch(
-        "http://localhost:8080/tryclothapp/auth/token",
+        `http://${url}:8080/tryclothapp/auth/token`,
         {
           method: "POST",
           headers: {

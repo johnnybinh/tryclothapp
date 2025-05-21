@@ -8,6 +8,8 @@ export const useAuth = () => {
     username: string;
   } | null>(null);
 
+  const url = process.env.EXPO_PUBLIC_BACKEND_PATH;
+
   useEffect(() => {
     const fetchData = async () => {
       try {
@@ -15,7 +17,7 @@ export const useAuth = () => {
 
         if (!token) {
           const res = await fetch(
-            "http://localhost:8888/api/v1/tryclothapp/auth/refresh",
+            `http://${url}/api/v1/tryclothapp/auth/refresh`,
             {
               method: "POST",
               headers: { "Content-Type": "application/json" },
