@@ -7,9 +7,12 @@ import {
   StyleSheet,
   SafeAreaView,
 } from "react-native";
-import { setToken } from "@/service/localStorageService";
-import { router } from "expo-router";
 import Toast from "react-native-toast-message";
+import { router } from "expo-router";
+
+const url = process.env.EXPO_PUBLIC_BACKEND_PATH;
+console.log(url);
+
 import { FontAwesome, Ionicons } from "@expo/vector-icons";
 import { Dimensions } from "react-native";
 
@@ -76,10 +79,10 @@ const RegisterScreen = () => {
     if (errors.username || errors.password || errors.email) {
       return;
     }
-
+    const url = process.env.EXPO_PUBLIC_BACKEND_PATH;
     try {
       const response = await fetch(
-        "http://localhost:8080/tryclothapp/accounts/registration",
+        `http://${url}:8080/tryclothapp/accounts/registration`,
         {
           method: "POST",
           headers: {

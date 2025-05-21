@@ -53,7 +53,9 @@
         {
           "photosPermission": "The app need access to your photos for functionality"
         }
-      ]
+      ],
+      "expo-font",
+      "expo-web-browser"
     ],
     "experiments": {
       "typedRoutes": true
