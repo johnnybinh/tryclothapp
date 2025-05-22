@@ -34,7 +34,7 @@ export const useAuth = () => {
         }
 
         const res = await fetch(
-          "http://localhost:8888/api/v1/tryclothapp/accounts/myInfo",
+          `http://${url}:8888/api/v1/tryclothapp/accounts/myInfo`,
           {
             method: "GET",
             headers: { Authorization: `Bearer ${token}` },

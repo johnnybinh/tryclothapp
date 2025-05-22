@@ -9,7 +9,7 @@ const ProductSection = ({ title, items }) => {
     try {
       await AsyncStorage.setItem("selectedItemId", JSON.stringify(itemId));
       await AsyncStorage.setItem(
-        "selectedItemqQuantity",
+        "selectedItemQuantity",
         JSON.stringify(quantity)
       );
       router.push(`/details?itemId=${itemId}`);

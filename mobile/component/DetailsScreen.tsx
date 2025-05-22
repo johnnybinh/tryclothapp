@@ -126,12 +126,13 @@ const DetailsScreen = () => {
         } else {
           Toast.show({
             type: "error",
-            text1: "what the fuck bro",
-            text2:
-              "there are 2 possibilities for this. You must be broke or high, or both",
+            text1: "Error",
+            text2: "Please select an amount greater than 0",
           });
         }
       }
+      await AsyncStorage.setItem("cartItems", JSON.stringify(cart));
+
     } catch (error) {
       console.error("Error adding to cart", error);
     }
@@ -158,8 +159,9 @@ const DetailsScreen = () => {
     // console.log("reserve");
     // console.log(curUser.userData);
     // console.log();
+      const url = process.env.EXPO_PUBLIC_BACKEND_PATH;
     const res = await fetch(
-      `http://localhost:8888/api/v1/item/reserve/new-request/${itemDetails.itemId}`,
+      `http://${url}:8888/api/v1/item/reserve/new-request/${itemDetails.itemId}`,
       {
         method: "POST",
         headers: {
