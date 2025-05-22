@@ -21,27 +21,29 @@ const HomeScreen = () => {
   const { items, searchItems } = useSearch();
 
   useEffect(() => {
-    const res = searchItems("");
-    console.log(res);
+    searchItems("");
   }, []);
 
   const handleSearch = () => {
     searchItems(searchText);
   };
-  const url = process.env.BACKEND_PATH;
   const handleCartPress = async () => {
     try {
       const token = await AsyncStorage.getItem("token");
-      if (!token) return router.push("/(tabs)/auth/login");
-      const url = process.env.BACKEND_PATH;
+      // if (!token) {
+      //   return router.push("/(tabs)/auth/login");
+      // }
+      const url = process.env.EXPO_PUBLIC_BACKEND_PATH;
       const response = await fetch(
-        `${url}/api/v1/tryclothapp/auth/introspect`,
+        `http://${url}:8888/api/v1/tryclothapp/auth/introspect`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ token }),
         }
       );
+
+      console.log(response);
 
       const data = await response.json();
       if (response.ok && data.result.valid) {
@@ -50,6 +52,7 @@ const HomeScreen = () => {
         router.push("/(tabs)/auth/login");
       }
     } catch (error) {
+      console.error(error);
       router.push("/(tabs)/auth/login");
     }
   };

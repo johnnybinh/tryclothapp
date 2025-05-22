@@ -4,10 +4,11 @@ export const useSearch = () => {
   const [items, setItems] = useState<any[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
-  const url = process.env.EXPO_PUBLIC_BACKEND_PATH;
   const searchItems = async (query: string) => {
     setLoading(true);
     try {
+      const url = process.env.EXPO_PUBLIC_BACKEND_PATH;
+
       const res = await fetch(
         `http://${url}:8888/api/v1/search?query=${encodeURIComponent(query)}`
       );

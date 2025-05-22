@@ -21,13 +21,13 @@ export default function MyProfileScreen() {
     useEffect(() => {
         const fetchData = async () => {
             try {
-                // Lấy token từ AsyncStorage
+                const url = process.env.EXPO_PUBLIC_BACKEND_PATH;
                 const storedToken = await AsyncStorage.getItem('token');
                 setToken(storedToken);
 
 
                 if (storedToken) {
-                    const response = await fetch('http://localhost:8888/api/v1/tryclothapp/accounts/myInfo', {
+                    const response = await fetch(`http://${url}:8888/api/v1/tryclothapp/accounts/myInfo`, {
                         method: 'GET',
                         headers: {
                             Authorization: `Bearer ${storedToken}`,

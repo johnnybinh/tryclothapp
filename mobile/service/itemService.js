@@ -1,6 +1,7 @@
 import Axios from "axios";
 
-const axiosInstance = Axios.create({ baseURL: "http://localhost:8888/api/v1/tryclothapp"});
+const url = process.env.EXPO_PUBLIC_BACKEND_PATH;
+const axiosInstance = Axios.create({ baseURL: `http://${url}:8888/api/v1/tryclothapp`});
 
 export const fetchItems = async (onError, onSuccess) => {
     try {
