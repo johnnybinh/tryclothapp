@@ -17,7 +17,7 @@ export const useAuth = () => {
 
         if (!token) {
           const res = await fetch(
-            `http://${url}/api/v1/tryclothapp/auth/refresh`,
+            `http://${url}:8888/api/v1/tryclothapp/auth/refresh`,
             {
               method: "POST",
               headers: { "Content-Type": "application/json" },

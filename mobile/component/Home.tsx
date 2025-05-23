@@ -6,7 +6,7 @@ import {
   TouchableOpacity,
   StyleSheet,
   Dimensions,
-  TextInput,
+  TextInput, RefreshControl,
 } from "react-native";
 import { FontAwesome } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -19,9 +19,18 @@ const { width: screenWidth } = Dimensions.get("window");
 const HomeScreen = () => {
   const [searchText, setSearchText] = useState("");
   const { items, searchItems } = useSearch();
+  const [refreshing, setRefreshing] = React.useState(false);
+
+  const onRefresh = React.useCallback(() => {
+    setRefreshing(true);
+    setTimeout(() => {
+      setRefreshing(false);
+    }, 2000);
+  }, []);
 
   useEffect(() => {
-    searchItems("");
+    const res = searchItems("");
+    console.log(res);
   }, []);
 
   const handleSearch = () => {
@@ -30,9 +39,7 @@ const HomeScreen = () => {
   const handleCartPress = async () => {
     try {
       const token = await AsyncStorage.getItem("token");
-      // if (!token) {
-      //   return router.push("/(tabs)/auth/login");
-      // }
+      if (!token) return router.push("/(tabs)/auth/login");
       const url = process.env.EXPO_PUBLIC_BACKEND_PATH;
       const response = await fetch(
         `http://${url}:8888/api/v1/tryclothapp/auth/introspect`,
@@ -43,8 +50,6 @@ const HomeScreen = () => {
         }
       );
 
-      console.log(response);
-
       const data = await response.json();
       if (response.ok && data.result.valid) {
         router.push("/checkout");
@@ -52,7 +57,6 @@ const HomeScreen = () => {
         router.push("/(tabs)/auth/login");
       }
     } catch (error) {
-      console.error(error);
       router.push("/(tabs)/auth/login");
     }
   };
@@ -84,7 +88,11 @@ const HomeScreen = () => {
         />
       </View>
 
-      <ScrollView style={styles.mainContent}>
+      <ScrollView style={styles.mainContent}
+                  refreshControl={
+                    <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+                  }>
+
         <ProductSection title="Featured" items={items.slice(12, 24)} />
         <ProductSection title="You Might Son" items={items.slice(0, 12)} />
       </ScrollView>

@@ -25,7 +25,7 @@ const LoginScreen = () => {
     const url = process.env.EXPO_PUBLIC_BACKEND_PATH;
     try {
       const response = await fetch(
-        `http://${url}:8080/tryclothapp/auth/token`,
+        `http://${url}:8888/api/v1/tryclothapp/auth/token`,
         {
           method: "POST",
           headers: {
