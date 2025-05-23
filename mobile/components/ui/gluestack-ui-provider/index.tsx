@@ -6,6 +6,7 @@ import { ToastProvider } from "@gluestack-ui/toast";
 import { useColorScheme } from "nativewind";
 import { ModeType } from "./types";
 
+
 export function GluestackUIProvider({
   mode = "light",
   ...props
