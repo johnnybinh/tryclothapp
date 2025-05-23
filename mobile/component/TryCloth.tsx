@@ -13,6 +13,7 @@ import { useForm, SubmitHandler } from "react-hook-form";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { router } from "expo-router";
 import { FontAwesome } from "@expo/vector-icons";
+import Toast from "react-native-toast-message";
 
 type tryForm = {
   content: ImagePicker.ImagePickerAsset | null;
@@ -72,8 +73,13 @@ export default function trycloth({ params }: { params: { url: string } }) {
       router.push(`/output/${encodeURIComponent(data.output_path)}`);
     } catch (error) {
       // artificial delay to show the loading indicator
-      await new Promise((resolve) => setTimeout(resolve, 5000));
+      await new Promise((resolve) => setTimeout(resolve, 1000));
       setLoading(false);
+      Toast.show({
+        type: "error",
+        text1: "Error during try on cloth",
+        text2: "You fucking ugly",
+      });
       console.error("Error during prediction:", error);
     }
   };
@@ -104,10 +110,16 @@ export default function trycloth({ params }: { params: { url: string } }) {
         <View style={{ width: 24 }} />
       </View>
       <Image source={require("@/assets/images/women_picture.png")} />{" "}
-      <View className="flex flex-col items-center">
+      <View
+        className="flex flex-col items-center"
+        style={{ marginBottom: 20, gap: 5 }}
+      >
         <Text className="font-bold text-2xl">Choose a picture!</Text>
-        <Text className="w-1/2 text-center text-xl">
-          Try your cloth without having it! it's just that simple!
+        <Text style={{ width: "75%", textAlign: "center", fontSize: 16 }}>
+          Try your cloth without having it!
+        </Text>
+        <Text style={{ width: "75%", textAlign: "center", fontSize: 16 }}>
+          it's just that simple!
         </Text>
       </View>
       <View className="w-3/4 px-1 flex flex-row justify-center items-center gap-2">
@@ -154,6 +166,7 @@ export default function trycloth({ params }: { params: { url: string } }) {
           <ButtonText style={{ fontSize: 16 }}>Continue</ButtonText>
         </Button>
       )}
+      <Toast />
     </View>
   );
 }
