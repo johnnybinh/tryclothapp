@@ -1,5 +1,12 @@
 import { useEffect, useState } from "react";
-import { Text, Image, View, StyleSheet, TouchableOpacity } from "react-native";
+import {
+  Text,
+  Image,
+  View,
+  StyleSheet,
+  TouchableOpacity,
+  ActivityIndicator,
+} from "react-native";
 import * as ImagePicker from "expo-image-picker";
 import { Button, ButtonText } from "@/components/ui/button";
 import { useForm, SubmitHandler } from "react-hook-form";
@@ -14,6 +21,8 @@ type tryForm = {
 
 export default function trycloth({ params }: { params: { url: string } }) {
   const [selectedCloth, setSelectedCloth] = useState<string | null>(null);
+  const [selected, setSelected] = useState<boolean>(false);
+  const [loading, setLoading] = useState<boolean>(false);
   console.log(params.url);
 
   const handleBackButton = async () => {
@@ -47,18 +56,24 @@ export default function trycloth({ params }: { params: { url: string } }) {
   console.log(url);
   const predict = async (formData: FormData) => {
     try {
+      setLoading(true);
       const res = await fetch(`http://${url}:8000/predict`, {
         method: "POST",
         body: formData,
       });
 
       if (!res.ok) {
+        setLoading(false);
         throw new Error(`HTTP error! status: ${res.status}`);
       }
 
       const data = await res.json();
+      setLoading(false);
       router.push(`/output/${encodeURIComponent(data.output_path)}`);
     } catch (error) {
+      // artificial delay to show the loading indicator
+      await new Promise((resolve) => setTimeout(resolve, 5000));
+      setLoading(false);
       console.error("Error during prediction:", error);
     }
   };
@@ -75,6 +90,7 @@ export default function trycloth({ params }: { params: { url: string } }) {
 
     if (!result.canceled) {
       setValue(value, result.assets?.[0]);
+      setSelected(true);
     }
   };
 
@@ -95,21 +111,49 @@ export default function trycloth({ params }: { params: { url: string } }) {
         </Text>
       </View>
       <View className="w-3/4 px-1 flex flex-row justify-center items-center gap-2">
-        <Button
+        {/* <Button
           style={{ width: "75%", height: 50 }}
           onPress={() => pickImage("content")}
           className="w-1/2 h-12"
         >
           <ButtonText style={{ fontSize: 16 }}>Upload Photos</ButtonText>
-        </Button>
+        </Button> */}
+
+        {selected == false ? (
+          <Button
+            style={{ width: "75%", height: 50 }}
+            onPress={() => pickImage("content")}
+          >
+            <ButtonText style={{ fontSize: 16 }}>Upload Photos</ButtonText>
+          </Button>
+        ) : (
+          <Button
+            style={{ width: "75%", height: 50 }}
+            onPress={() => pickImage("content")}
+            variant="outline"
+          >
+            <ButtonText style={{ fontSize: 16 }}>Change Photos</ButtonText>
+          </Button>
+        )}
       </View>
-      <Button
-        onPress={handleSubmit(onSubmit)}
-        style={{ width: "75%", height: 50 }}
-        action="positive"
-      >
-        <ButtonText style={{ fontSize: 16 }}>Continue</ButtonText>
-      </Button>
+      {loading == true ? (
+        <Button
+          onPress={handleSubmit(onSubmit)}
+          style={{ width: "75%", height: 50 }}
+          action="positive"
+          variant="outline"
+        >
+          <ActivityIndicator size="large" color="green" />
+        </Button>
+      ) : (
+        <Button
+          onPress={handleSubmit(onSubmit)}
+          style={{ width: "75%", height: 50 }}
+          action="positive"
+        >
+          <ButtonText style={{ fontSize: 16 }}>Continue</ButtonText>
+        </Button>
+      )}
     </View>
   );
 }
