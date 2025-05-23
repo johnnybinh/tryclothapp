@@ -8,7 +8,7 @@ import {
   TextInput,
 } from "react-native";
 import { FontAwesome } from "@expo/vector-icons";
-import { router } from "expo-router";
+import { Link, router } from "expo-router";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import Toast from "react-native-toast-message";
 import { useItemDetails } from "@/hooks/useItemDetails";
@@ -74,12 +74,6 @@ const DetailsScreen = () => {
   const toggleHeart = () => {
     setIsHeartSelected((prev) => !prev);
     setHeartCount((prev) => (isHeartSelected ? prev - 1 : prev + 1));
-  };
-
-  const handleTryNow = async () => {
-    if (itemDetails) {
-      router.push("/(tabs)/home/camera");
-    }
   };
 
   // const handleAddToCart = () => {
@@ -214,9 +208,18 @@ const DetailsScreen = () => {
 
       <Text style={styles.description}>Quantity: {itemDetails.quantity}</Text>
       <View></View>
-      <TouchableOpacity style={styles.button} onPress={handleTryNow}>
+
+      <Link
+        href={{
+          pathname: "/camera/[url]",
+          params: {
+            url: itemDetails.tempUrl[0] || "",
+          },
+        }}
+        style={styles.button}
+      >
         <Text style={styles.buttonText}>Try Now</Text>
-      </TouchableOpacity>
+      </Link>
 
       <TouchableOpacity
         style={styles.buttonSecondary}
@@ -438,8 +441,7 @@ const styles = StyleSheet.create({
   },
   button: {
     backgroundColor: "#6b21a8",
-    alignItems: "center",
-    justifyContent: "center",
+    height: 50,
     paddingVertical: 12,
     paddingHorizontal: 32,
     borderRadius: 8,
@@ -458,8 +460,9 @@ const styles = StyleSheet.create({
   },
   buttonText: {
     color: "white",
-    fontSize: 16,
+    fontSize: 18,
     fontWeight: "bold",
+    textAlign: "center",
   },
   contentContainer: {
     flex: 1,
