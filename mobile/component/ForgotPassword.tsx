@@ -15,6 +15,7 @@ const ForgotPassword = () => {
     const [email, setEmail] = useState("");
 
     const handleSubmit = async () => {
+        const url = process.env.EXPO_PUBLIC_BACKEND_PATH;
         try {
             const emailData = {
                 to: {
@@ -23,7 +24,7 @@ const ForgotPassword = () => {
             };
 
             const response = await fetch(
-                "http://localhost:8888/api/v1/notification/email/send",
+                `http://${url}:8888/api/v1/notification/email/send`,
                 {
                     method: "POST",
                     headers: {

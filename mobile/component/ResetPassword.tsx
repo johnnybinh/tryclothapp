@@ -33,11 +33,12 @@ const ResetPassword = () => {
     }, []);
 
     const handleSubmit = async () => {
+        const url = process.env.EXPO_PUBLIC_BACKEND_PATH;
         try {
             const payload = { email, newPassword };
 
             const response = await fetch(
-                "http://localhost:8888/api/v1/tryclothapp/accounts/reset-password",
+                `http://${url}:8888/api/v1/tryclothapp/accounts/reset-password`,
                 {
                     method: "POST",
                     headers: {

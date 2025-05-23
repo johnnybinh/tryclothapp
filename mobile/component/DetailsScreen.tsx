@@ -64,11 +64,7 @@ const DetailsScreen = () => {
     //   headers: { "Content-Type": "application/json" },
     //   body: JSON.stringify(emailData),
     // });
-    /*This is one of those stupid legacy code that when remove, everything turn to shit
-      Fuck you
-      who the fuck do that
-      it like a bomb that will fucking explode when being defused
-    */
+
   });
 
   const toggleHeart = () => {
@@ -120,12 +116,13 @@ const DetailsScreen = () => {
         } else {
           Toast.show({
             type: "error",
-            text1: "what the fuck bro",
-            text2:
-              "there are 2 possibilities for this. You must be broke or high, or both",
+            text1: "Error",
+            text2: "Please enter a valid amount",
           });
         }
       }
+        await AsyncStorage.setItem("cartItems", JSON.stringify(cart));
+
     } catch (error) {
       console.error("Error adding to cart", error);
     }
@@ -152,8 +149,9 @@ const DetailsScreen = () => {
     // console.log("reserve");
     // console.log(curUser.userData);
     // console.log();
+      const url = process.env.BACKEND_PATH;
     const res = await fetch(
-      `http://localhost:8888/api/v1/item/reserve/new-request/${itemDetails.itemId}`,
+      `http://${url}:8888/api/v1/item/reserve/new-request/${itemDetails.itemId}`,
       {
         method: "POST",
         headers: {

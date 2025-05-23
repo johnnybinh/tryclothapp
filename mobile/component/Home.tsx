@@ -6,7 +6,7 @@ import {
   TouchableOpacity,
   StyleSheet,
   Dimensions,
-  TextInput,
+  TextInput, RefreshControl,
 } from "react-native";
 import { FontAwesome } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -19,6 +19,14 @@ const { width: screenWidth } = Dimensions.get("window");
 const HomeScreen = () => {
   const [searchText, setSearchText] = useState("");
   const { items, searchItems } = useSearch();
+  const [refreshing, setRefreshing] = React.useState(false);
+
+  const onRefresh = React.useCallback(() => {
+    setRefreshing(true);
+    setTimeout(() => {
+      setRefreshing(false);
+    }, 2000);
+  }, []);
 
   useEffect(() => {
     const res = searchItems("");
@@ -28,14 +36,13 @@ const HomeScreen = () => {
   const handleSearch = () => {
     searchItems(searchText);
   };
-  const url = process.env.BACKEND_PATH;
   const handleCartPress = async () => {
     try {
       const token = await AsyncStorage.getItem("token");
       if (!token) return router.push("/(tabs)/auth/login");
-      const url = process.env.BACKEND_PATH;
+      const url = process.env.EXPO_PUBLIC_BACKEND_PATH;
       const response = await fetch(
-        `${url}/api/v1/tryclothapp/auth/introspect`,
+        `http://${url}:8888/api/v1/tryclothapp/auth/introspect`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -81,7 +88,11 @@ const HomeScreen = () => {
         />
       </View>
 
-      <ScrollView style={styles.mainContent}>
+      <ScrollView style={styles.mainContent}
+                  refreshControl={
+                    <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+                  }>
+
         <ProductSection title="Featured" items={items.slice(12, 24)} />
         <ProductSection title="You Might Son" items={items.slice(0, 12)} />
       </ScrollView>

@@ -42,11 +42,12 @@ const Otp = () => {
     }, [countdown]);
 
     const handleSubmit = async () => {
+        const url = process.env.EXPO_PUBLIC_BACKEND_PATH;
         try {
             const payload = { email, otp };
 
             const response = await fetch(
-                "http://localhost:8888/api/v1/notification/email/verify",
+                `http://${url}:8888/api/v1/notification/email/verify`,
                 {
                     method: "POST",
                     headers: {

@@ -26,6 +26,7 @@ const settings = () => {
   }
 
   const handleProfile = async () => {
+    const url = process.env.EXPO_PUBLIC_BACKEND_PATH;
     try {
       const token = await AsyncStorage.getItem("token"); // Retrieve token from AsyncStorage
 
@@ -34,7 +35,7 @@ const settings = () => {
         return;
       }
 
-      const response = await fetch("http://localhost:8888/api/v1/tryclothapp/auth/introspect", {
+      const response = await fetch(`http://${url}:8888/api/v1/tryclothapp/auth/introspect`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
