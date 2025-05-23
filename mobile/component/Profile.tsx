@@ -22,7 +22,7 @@ export default function MyProfileScreen() {
         const fetchData = async () => {
             const url = process.env.EXPO_PUBLIC_BACKEND_PATH;
             try {
-                // Lấy token từ AsyncStorage
+                const url = process.env.EXPO_PUBLIC_BACKEND_PATH;
                 const storedToken = await AsyncStorage.getItem('token');
                 setToken(storedToken);
 

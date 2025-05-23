@@ -149,7 +149,7 @@ const DetailsScreen = () => {
     // console.log("reserve");
     // console.log(curUser.userData);
     // console.log();
-      const url = process.env.BACKEND_PATH;
+      const url = process.env.EXPO_PUBLIC_BACKEND_PATH;
     const res = await fetch(
       `http://${url}:8888/api/v1/item/reserve/new-request/${itemDetails.itemId}`,
       {

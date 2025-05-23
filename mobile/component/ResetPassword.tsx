@@ -35,6 +35,7 @@ const ResetPassword = () => {
     const handleSubmit = async () => {
         const url = process.env.EXPO_PUBLIC_BACKEND_PATH;
         try {
+            const url = process.env.EXPO_PUBLIC_BACKEND_PATH;
             const payload = { email, newPassword };
 
             const response = await fetch(
