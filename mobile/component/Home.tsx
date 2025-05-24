@@ -30,7 +30,7 @@ const HomeScreen = () => {
 
   useEffect(() => {
     const res = searchItems("");
-    console.log(res);
+    // console.log(res);
   }, []);
 
   const handleSearch = () => {

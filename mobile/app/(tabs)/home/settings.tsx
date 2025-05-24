@@ -2,12 +2,18 @@ import {View, Text, StyleSheet, SafeAreaView, Image, TouchableOpacity} from "rea
 import React, { useEffect, useState } from "react";
 import { Button, ButtonText } from "@/components/ui/button";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import {router, useRouter} from "expo-router";
+import {router, useFocusEffect, useRouter} from "expo-router";
 import {Ionicons} from "@expo/vector-icons";
 
 const settings = () => {
   const router = useRouter();
   const [token, setToken] = useState();
+
+  useFocusEffect(
+      React.useCallback(() => {
+        AsyncStorage.getItem("token").then(setToken);
+      }, [])
+  );
 
   useEffect(() => {
     async function getTokenFromStorage() {
@@ -17,12 +23,13 @@ const settings = () => {
     getTokenFromStorage();
   }, []);
   async function handleLogout() {
-    try {
-      await AsyncStorage.removeItem("token");
-      router.replace("/(tabs)/auth/login");
-    } catch (error) {
-      console.log(error);
-    }
+    await AsyncStorage.removeItem("token");
+    setToken(null);
+    router.replace("/(tabs)/auth/login");
+  }
+
+  function handleLogin() {
+    router.push("/(tabs)/auth/login");
   }
 
   const handleProfile = async () => {
@@ -98,8 +105,11 @@ const settings = () => {
             </TouchableOpacity>
             <View style={styles.divider} />
 
-            <TouchableOpacity style={styles.menuItem} onPress={handleLogout}>
-              <Text style={styles.menuText}>Logout</Text>
+            <TouchableOpacity
+                style={styles.menuItem}
+                onPress={token ? handleLogout : handleLogin}
+            >
+              <Text style={styles.menuText}>{token ? "Logout" : "Login"}</Text>
             </TouchableOpacity>
           </View>
         </View>

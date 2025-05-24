@@ -6,33 +6,46 @@ import {
     Text,
     Image,
     TouchableOpacity,
-    ScrollView,
     StatusBar,
 } from 'react-native';
+import { SwipeListView } from 'react-native-swipe-list-view';
 import { router } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { checkout } from "@/hooks/useCheckout";
 
+type CartItem = {
+    id: string;
+    name: string;
+    price: number;
+    quantity: number;
+    selected: boolean;
+    imageUrl: string;
+};
+
 const Checkout = () => {
-    const [items, setItems] = useState([]);
+    const [items, setItems] = useState<CartItem[]>([]);
+
+    const handleDelete = (id: string) => {
+        const updatedItems = items.filter(item => item.id !== id);
+        setItems(updatedItems);
+        AsyncStorage.setItem("cartItems", JSON.stringify(updatedItems));
+    };
 
     useEffect(() => {
         const fetchCartItems = async () => {
             try {
                 const storedCart = await AsyncStorage.getItem("cartItems");
                 const parsedCart = storedCart ? JSON.parse(storedCart) : [];
-                const formattedItems = Array.isArray(parsedCart)
-                    ? parsedCart.map((item: any) => {
-                        return {
-                            id: item.itemId,
-                            name: item.itemName,
-                            price: item.price,
-                            quantity: item.quantity || 1,
-                            selected: true,
-                            imageUrl: item.tempUrl?.[0] || item.imageUrl,
-                        };
-                    })
+                const formattedItems: CartItem[] = Array.isArray(parsedCart)
+                    ? parsedCart.map((item: any) => ({
+                        id: item.itemId,
+                        name: item.itemName,
+                        price: item.price,
+                        quantity: item.quantity || 1,
+                        selected: true,
+                        imageUrl: item.tempUrl?.[0] || item.imageUrl,
+                    }))
                     : [];
                 setItems(formattedItems);
             } catch (error) {
@@ -43,21 +56,23 @@ const Checkout = () => {
         fetchCartItems();
     }, []);
 
-    const updateQuantity = (id, increment) => {
-        setItems(
-            items.map(item => {
-                if (item.id === id) {
-                    return {
-                        ...item,
-                        quantity: Math.max(1, item.quantity + increment),
-                    };
-                }
-                return item;
-            })
-        );
+    const updateQuantity = (id: string, increment: number) => {
+        setItems(prevItems => {
+            const updatedItems = prevItems
+                .map(item => {
+                    if (item.id === id) {
+                        const newQuantity = item.quantity + increment;
+                        return newQuantity > 0 ? { ...item, quantity: newQuantity } : null;
+                    }
+                    return item;
+                })
+                .filter(Boolean) as CartItem[];
+            AsyncStorage.setItem("cartItems", JSON.stringify(updatedItems));
+            return updatedItems;
+        });
     };
 
-    const toggleSelection = (id) => {
+    const toggleSelection = (id: string) => {
         setItems(
             items.map(item => {
                 if (item.id === id) {
@@ -70,10 +85,6 @@ const Checkout = () => {
             })
         );
     };
-
-    // const backToHome = () => {
-    //     router.back();
-    // };
 
     const totalPrice = items
         .filter(item => item.selected)
@@ -92,55 +103,64 @@ const Checkout = () => {
                 <View style={styles.placeholder} />
             </View>
 
-            <ScrollView style={styles.productList}>
-                {items.map((item) => (
-                    <View key={item.id}>
-                        <View style={styles.productItem}>
-                            <Image
-                                source={{ uri: item.imageUrl }}
-                                style={styles.productImage}
-                            />
-
-                            <View style={styles.productInfo}>
-                                <Text style={styles.productName}>{item.name}</Text>
-                                <Text style={styles.itemPrice}>
-                                    {new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(item.price)}
-                                </Text>
-                            </View>
-
-                            <View style={styles.quantityControl}>
-                                <TouchableOpacity
-                                    style={[styles.quantityButton, styles.minusButton]}
-                                    onPress={() => updateQuantity(item.id, -1)}
-                                >
-                                    <Text style={styles.quantityButtonText}>-</Text>
-                                </TouchableOpacity>
-
-                                <View style={styles.quantityValue}>
-                                    <Text>{item.quantity}</Text>
-                                </View>
-
-                                <TouchableOpacity
-                                    style={[styles.quantityButton, styles.plusButton]}
-                                    onPress={() => updateQuantity(item.id, 1)}
-                                >
-                                    <Text style={styles.quantityButtonText}>+</Text>
-                                </TouchableOpacity>
-                            </View>
-
+            <SwipeListView
+                data={items}
+                keyExtractor={item => item.id}
+                renderItem={({ item }) => (
+                    <View style={styles.productItem}>
+                        <Image
+                            source={{ uri: item.imageUrl }}
+                            style={styles.productImage}
+                        />
+                        <View style={styles.productInfo}>
+                            <Text style={styles.productName}>{item.name}</Text>
+                            <Text style={styles.itemPrice}>
+                                {new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(item.price)}
+                            </Text>
+                        </View>
+                        <View style={styles.quantityControl}>
                             <TouchableOpacity
-                                style={styles.checkButton}
-                                onPress={() => toggleSelection(item.id)}
+                                style={[styles.quantityButton, styles.minusButton]}
+                                onPress={() => updateQuantity(item.id, -1)}
                             >
-                                <View style={[styles.checkmark, item.selected && styles.checkmarkSelected]}>
-                                    {item.selected && <Text style={styles.checkmarkText}>✓</Text>}
-                                </View>
+                                <Text style={styles.quantityButtonText}>-</Text>
+                            </TouchableOpacity>
+                            <View style={styles.quantityValue}>
+                                <Text>{item.quantity}</Text>
+                            </View>
+                            <TouchableOpacity
+                                style={[styles.quantityButton, styles.plusButton]}
+                                onPress={() => updateQuantity(item.id, 1)}
+                            >
+                                <Text style={styles.quantityButtonText}>+</Text>
                             </TouchableOpacity>
                         </View>
-                        <View style={styles.divider} />
+                        <TouchableOpacity
+                            style={styles.checkButton}
+                            onPress={() => toggleSelection(item.id)}
+                        >
+                            <View style={[styles.checkmark, item.selected && styles.checkmarkSelected]}>
+                                {item.selected && <Text style={styles.checkmarkText}>✓</Text>}
+                            </View>
+                        </TouchableOpacity>
                     </View>
-                ))}
-            </ScrollView>
+                )}
+                renderHiddenItem={({ item }) => (
+                    <View style={{ flex: 1, flexDirection: 'row' }}>
+                        <View style={{ flex: 1 }} />
+                        <TouchableOpacity
+                            style={styles.deleteButton}
+                            onPress={() => handleDelete(item.id)}
+                        >
+                            <Text style={styles.deleteButtonText}>Delete</Text>
+                        </TouchableOpacity>
+                    </View>
+                )}
+                rightOpenValue={-80}
+                disableRightSwipe
+                showsVerticalScrollIndicator={false}
+                contentContainerStyle={{ flexGrow: 1 }}
+            />
 
             <Text style={styles.totalPriceText}>
                 Total: {new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(totalPrice)}
@@ -190,6 +210,7 @@ const styles = StyleSheet.create({
         padding: 16,
         alignItems: 'center',
         position: 'relative',
+        backgroundColor: '#fff',
     },
     productImage: {
         width: 80,
@@ -299,6 +320,27 @@ const styles = StyleSheet.create({
         fontWeight: 'bold',
         textAlign: 'right',
         margin: 16,
+    },
+    rowBack: {
+        alignItems: 'center',
+        flex: 1,
+        flexDirection: 'row',
+        // justifyContent: 'flex-end',
+        // paddingRight: 20,
+        marginVertical: 8,
+        borderRadius: 4,
+    },
+    deleteButton: {
+        backgroundColor: '#ff5252',
+        borderRadius: 4,
+        padding: 12,
+        alignItems: 'center',
+        justifyContent: 'center',
+        minWidth: 80,
+    },
+    deleteButtonText: {
+        color: 'white',
+        fontWeight: 'bold',
     },
 });
 
