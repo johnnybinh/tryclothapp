@@ -48,38 +48,38 @@ export default function trycloth() {
   };
 
   return (
-    <View style={styles.container}>
-      <Image source={require("@/assets/images/women_picture.png")} />{" "}
-      <View className="flex flex-col items-center">
-        <Text className="font-bold text-2xl">Choose a picture!</Text>
-        <Text className="w-1/2 text-center text-xl">
-          Try your cloth without having it! it's just that simple!
-        </Text>
-      </View>
-      <View className="w-3/4 px-1 flex flex-row justify-center items-center gap-2">
-        <Button onPress={() => pickImage("content")} className="w-1/2 h-12">
-          <ButtonText>Upload Photos</ButtonText>
-        </Button>
+      <View style={styles.container}>
+        <Image source={require("@/assets/images/women_picture.png")} />{" "}
+        <View className="flex flex-col items-center">
+          <Text className="font-bold text-2xl">Choose a picture!</Text>
+          <Text className="w-1/2 text-center text-xl">
+            Try your cloth without having it! it's just that simple!
+          </Text>
+        </View>
+        <View className="w-3/4 px-1 flex flex-row justify-center items-center gap-2">
+          <Button onPress={() => pickImage("content")} className="w-1/2 h-12">
+            <ButtonText>Upload Photos</ButtonText>
+          </Button>
+          <Button
+              className="w-1/2 h-12"
+              variant="outline"
+              onPress={fetchSelectedCloth}
+          >
+            {selectedCloth ? (
+                <Text>selectedCloth</Text>
+            ) : (
+                <ButtonText>Choose Cloths</ButtonText>
+            )}
+          </Button>
+        </View>
         <Button
-          className="w-1/2 h-12"
-          variant="outline"
-          onPress={fetchSelectedCloth}
+            onPress={handleSubmit(onSubmit)}
+            className="w-3/4 h-12"
+            action="positive"
         >
-          {selectedCloth ? (
-            <Text>selectedCloth</Text>
-          ) : (
-            <ButtonText>Choose Cloths</ButtonText>
-          )}
+          <ButtonText>Continue</ButtonText>
         </Button>
       </View>
-      <Button
-        onPress={handleSubmit(onSubmit)}
-        className="w-3/4 h-12"
-        action="positive"
-      >
-        <ButtonText>Continue</ButtonText>
-      </Button>
-    </View>
   );
 }
 

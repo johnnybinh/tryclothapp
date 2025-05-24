@@ -8,7 +8,7 @@ import {
   TextInput,
 } from "react-native";
 import { FontAwesome } from "@expo/vector-icons";
-import { router } from "expo-router";
+import { Link, router } from "expo-router";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import Toast from "react-native-toast-message";
 import { useItemDetails } from "@/hooks/useItemDetails";
@@ -64,22 +64,12 @@ const DetailsScreen = () => {
     //   headers: { "Content-Type": "application/json" },
     //   body: JSON.stringify(emailData),
     // });
-    /*This is one of those stupid legacy code that when remove, everything turn to shit
-      Fuck you
-      who the fuck do that
-      it like a bomb that will fucking explode when being defused
-    */
+
   });
 
   const toggleHeart = () => {
     setIsHeartSelected((prev) => !prev);
     setHeartCount((prev) => (isHeartSelected ? prev - 1 : prev + 1));
-  };
-
-  const handleTryNow = async () => {
-    if (itemDetails) {
-      router.push("/(tabs)/home/camera");
-    }
   };
 
   // const handleAddToCart = () => {
@@ -127,11 +117,11 @@ const DetailsScreen = () => {
           Toast.show({
             type: "error",
             text1: "Error",
-            text2: "Please select an amount greater than 0",
+            text2: "Please enter a valid amount",
           });
         }
       }
-      await AsyncStorage.setItem("cartItems", JSON.stringify(cart));
+        await AsyncStorage.setItem("cartItems", JSON.stringify(cart));
 
     } catch (error) {
       console.error("Error adding to cart", error);
@@ -216,9 +206,18 @@ const DetailsScreen = () => {
 
       <Text style={styles.description}>Quantity: {itemDetails.quantity}</Text>
       <View></View>
-      <TouchableOpacity style={styles.button} onPress={handleTryNow}>
+
+      <Link
+        href={{
+          pathname: "/camera/[url]",
+          params: {
+            url: itemDetails.tempUrl[0] || "",
+          },
+        }}
+        style={styles.button}
+      >
         <Text style={styles.buttonText}>Try Now</Text>
-      </TouchableOpacity>
+      </Link>
 
       <TouchableOpacity
         style={styles.buttonSecondary}
@@ -440,8 +439,7 @@ const styles = StyleSheet.create({
   },
   button: {
     backgroundColor: "#6b21a8",
-    alignItems: "center",
-    justifyContent: "center",
+    height: 50,
     paddingVertical: 12,
     paddingHorizontal: 32,
     borderRadius: 8,
@@ -460,8 +458,9 @@ const styles = StyleSheet.create({
   },
   buttonText: {
     color: "white",
-    fontSize: 16,
+    fontSize: 18,
     fontWeight: "bold",
+    textAlign: "center",
   },
   contentContainer: {
     flex: 1,

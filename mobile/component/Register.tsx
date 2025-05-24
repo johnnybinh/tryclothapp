@@ -82,7 +82,7 @@ const RegisterScreen = () => {
     const url = process.env.EXPO_PUBLIC_BACKEND_PATH;
     try {
       const response = await fetch(
-        `http://${url}:8080/tryclothapp/accounts/registration`,
+        `http://${url}:8888/api/v1/tryclothapp/accounts/registration`,
         {
           method: "POST",
           headers: {

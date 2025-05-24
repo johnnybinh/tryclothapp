@@ -14,7 +14,7 @@ const App = () => {
 
   return (
     <CartProvider>
-      <GestureHandlerRootView>
+      <GestureHandlerRootView style={{ flex: 1 }}>
         <Welcome />
       </GestureHandlerRootView>
     </CartProvider>

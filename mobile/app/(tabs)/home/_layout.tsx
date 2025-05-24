@@ -25,15 +25,7 @@ export default function Layout() {
           ),
         }}
       />
-      <Tabs.Screen
-        name="camera"
-        options={{
-          title: "Camera",
-          tabBarIcon: ({ color }) => (
-            <Entypo name="camera" size={24} color={color} />
-          ),
-        }}
-      />
+
       <Tabs.Screen
         name="settings"
         options={{

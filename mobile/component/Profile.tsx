@@ -20,6 +20,7 @@ export default function MyProfileScreen() {
 
     useEffect(() => {
         const fetchData = async () => {
+            const url = process.env.EXPO_PUBLIC_BACKEND_PATH;
             try {
                 const url = process.env.EXPO_PUBLIC_BACKEND_PATH;
                 const storedToken = await AsyncStorage.getItem('token');
