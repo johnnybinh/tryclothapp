@@ -32,7 +32,7 @@ public class ItemReserveController {
         return ResponseEntity.status(HttpStatus.ACCEPTED).body("it work");
       } catch (Exception e) {
         System.out.println(e);
-        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("you fucked up");
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("error");
       }
     } catch (Exception e) {
       return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("An error occurred");
