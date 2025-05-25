@@ -1,7 +1,6 @@
 ## Clone the repository
 
     git clone https://github.com/johnnybinh/tryclothapp.git
-    cd tryclothapp
 
 
 ## Frontend
