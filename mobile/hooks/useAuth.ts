@@ -45,7 +45,7 @@ export const useAuth = () => {
           const data = await res.json();
           setUserData({
             id: data.result.id,
-            email: data.result.email,
+            email: data.result.email ? data.result.email : "son@gmail.com",
             username: data.result.username,
           });
           await AsyncStorage.setItem("id", data.result.id);
